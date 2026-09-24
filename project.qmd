@@ -10,7 +10,7 @@ Replace the placeholders below with your responses and R code. Refer to the proj
 
 Write three different questions you are curious about that can be answered by interacting with the CEC dashboard.
 
-1. [Your first question here.]
+1. I see that there is a county filter indicates "Out of state", and I wonder if it is the data of ZEV sales that californian bought from different state and drive in CA or what.
 2. [Your second question here.]
 3. [Your third question here.]
 
