@@ -1,6 +1,6 @@
 ---
 title: Your Life in Data
-author: Your Name Here
+author: Raphael
 format: revealjs
 ---
 
@@ -31,20 +31,93 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 #| label: setup
 #| include: false
 # Load the packages you use here.
+library(tidyverse)
+library(jsonlite)
+library(lubridate)
+library(gt)
 ```
 
 # Part 1: Staff YouTube Data
 
 ## A. Predict
 
-[Your predictions here.]
+*Predictions based on “What We Did,” before opening the data files.*
+
+::: {.columns}
+::: {.column width="50%"}
+### Watch history
+
+**6 records across 5 videos**
+
+- Hans Rosling (1)
+- Texas Sun (2)
+- Tú sí sabes quererme (1)
+- Sinnerman (1)
+- Central Limit Theorem preview (1)
+:::
+
+::: {.column width="50%"}
+### Other records
+
+**Search history: 4 searches**
+
+Rosling, central limit theorem, Galton board, and hasta la raíz
+
+**`stat133` playlist: 4 videos**
+
+Rosling, Texas Sun, Tú sí sabes quererme, and Central Limit Theorem
+
+**Subscriptions: 2 channels**
+
+3Blue1Brown and Khruangbin
+:::
+:::
 
 ## B. Import
 
 ```{r}
 #| label: p1-b
 #| echo: false
-# Your code here.
+# Path to the staff Youtube export
+data_dir <- "data-staff/YouTube and YouTube Music"
+
+# list all files in the export
+files <- list.files(
+   data_dir,
+   recursive = TRUE
+)
+
+# read the JSON history files
+watches <- fromJSON(
+   file.path(data_dir, "history", "watch-history.json")
+)
+searches <- fromJSON(
+   file.path(data_dir, "history", "search-history.json")
+)
+# Read the CSV files
+playlists <- read_csv(
+   file.path(data_dir, "playlists", "playlists.csv"),
+   show_col_types = FALSE
+)
+
+stat133 <- read_csv(
+   file.path(data_dir, "playlists", "stat133-videos.csv"),
+   show_col_types = FALSE
+)
+
+subscriptions <- read_csv(
+   file.path(data_dir, "subscriptions", "subscriptions.csv"),
+   show_col_types = FALSE
+)
+
+# Display the file in the export
+tibble(file = files) |>
+   gt()
+
+# Display the first few rows of watches
+watches |>
+   slice_head(n = 4) |>
+   gt()
 ```
 
 ## B. Import: Code {.scrollable}
@@ -60,7 +133,40 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 ```{r}
 #| label: p1-c
 #| echo: false
-# Your code here.
+# Unnest the channel information and clean the watch data
+watches <- watches |>
+  unnest(subtitles, keep_empty = TRUE) |>
+  rename(channel = name) |>
+  mutate(
+    title = str_remove(title, "^Watched "),
+    video_id = str_extract(titleUrl, "(?<=v=)[^&]+")
+  ) |>
+  separate_wider_delim(
+    title,
+    delim = " - ",
+    names = c("artist", "song"),
+    too_many = "merge",
+    too_few = "align_start",
+    cols_remove = FALSE
+  )
+
+# Extract and decode the search terms from each URL
+searches <- searches |>
+  mutate(
+    terms = str_extract(titleUrl, "(?<=search_query=).*"),
+    terms = str_replace_all(terms, fixed("+"), " "),
+    terms = map_chr(terms, URLdecode)
+  )
+
+# Display the cleaned watch data
+watches |>
+  select(title, channel, video_id, artist, song) |>
+  gt()
+
+# Display the cleaned search data
+searches |>
+  select(title, terms) |>
+  gt()
 ```
 
 ## C. Clean: Code {.scrollable}
@@ -77,6 +183,33 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 #| label: p1-d
 #| echo: false
 # Your code here.
+watches <- watches |>
+   mutate(
+      time_utc = ymd_hms(time),
+      time_pacific = with_tz(
+         time_utc,
+         tzone = "America/Los_Angeles"
+      ),
+   what_we_did_time = case_when(
+      video_id == "jbkSRLYSojo" ~ "12:50:17",
+      video_id == "ABLT6hdgEek" ~ "13:02:34",
+      video_id == "4IACZdwwJI4" ~ "13:09:25",
+      video_id == "Whe7MURlKLw" ~ "13:15:31",
+      TRUE ~ NA_character_
+   )
+   )
+# Display one row per recorded watch
+watches |>
+   arrange(time_pacific) |>
+   transmute(
+      Title = title,
+      `Recorded time(Pacific)` = format(
+         time_pacific,
+         "%H:%M:%S"
+      ),
+      `Matching time in What We Did` = what_we_did_time
+   ) |>
+      gt()
 ```
 
 ## D. Check the Times: Code {.scrollable}
@@ -92,7 +225,52 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 ```{r}
 #| label: p1-e
 #| echo: false
-# Your code here.
+saved_not_watched <- anti_join(
+   stat133,
+   watches,
+   by = c("Video ID" = "video_id")
+)
+watched_not_saved <- anti_join(
+   watches,
+   stat133,
+   by = c("video_id" = "Video ID")
+)
+subscribed_watched <- left_join(
+   subscriptions,
+   watches,
+   by = c("Channel Title" = "channel")
+)
+
+# Combine the two anti-join results for display
+video_differences <- bind_rows(
+   saved_not_watched |>
+      transmute(
+         Status = "Saved but never watched",
+         Title = if_else(
+            `Video ID` == "zeJD6dqJ5lo",
+            "But what is the Central Limit Theorem?",
+            `Video ID`
+         )
+      ),
+   watched_not_saved |>
+      transmute(
+         Status = "Watched but never saved",
+         Title = title
+      )
+)
+
+video_differences |>
+   gt() |>
+   tab_header(title = "Playlist and watch-history differences")
+
+# Display the subscription-to-watch join
+subscribed_watched |>
+   transmute(
+      `Subscribed channel` = `Channel Title`,
+      `Matched watch title` = title
+   ) |>
+   gt() |>
+   tab_header(title = "Subscriptions joined to watches")
 ```
 
 ## E. Join: Code {.scrollable}
@@ -105,17 +283,161 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 
 ## F. Compare to the Record
 
-[Your list of actions that left no trace here.]
+| Action with no trace | What happened |
+|---|---|
+| Page visits | Opening the 3Blue1Brown channel, video pages, and the `stat133` playlist left no separate record. |
+| Failed Rosling playback | The first Rosling page stalled and produced no watch record. |
+| First Texas Sun viewing | The complete viewing beginning at 12:56:12 was missing from watch history. |
+| Silent preview | The Central Limit Theorem preview in the search results produced no watch record. |
+| Like | Liking the Natalia Lafourcade video did not appear in these files. |
+| Ads | None of the six ads, including the skipped St. Jude ad, appeared in the export. |
+| Playback progress | Pauses, stopping points, and whether a video played to the end were not recorded. |
 
 # Part 2: Your App, Your Data
 
-## A. Take Inventory
+## A. Take Inventory {.smaller}
+
+::: {.columns}
+::: {.column width="50%"}
+**Ads and recommendations**
+
+Ads, posts, and videos shown to me; inferred interests; advertisers and targeting categories.
+
+**Connections**
+
+Followers, following, requests, unfollows, removed suggestions, and uploaded contacts.
+
+**Search and browsing**
+
+Profiles, words, and phrases I searched for, plus links opened inside Instagram.
+:::
+
+::: {.column width="50%"}
+**Personal and device information**
+
+Profile changes, possible emails, inferred locations, device capabilities, and friend-map settings.
+
+**My interactions**
+
+Likes, comments, saved posts, story views, reactions, polls, questions, and surveys.
+
+**Content and conversations**
+
+Posts, reels, stories, reposts, direct messages, AI chats, photos, videos, and audio files.
+:::
+:::
+
+**Takeaway:** the export records not only what I posted, but also what I viewed,
+searched, liked, saved, who I interacted with, and how Instagram categorized me.
+
+## A. Take Inventory {.smaller}
 
 ```{r}
 #| label: p2-a
 #| echo: false
-# Your code here.
+# List every file in the personal data export
+instagram_files <- list.files(
+  "data",
+  recursive = TRUE,
+  full.names = TRUE
+)
+
+# Keep one row for every file in the export
+all_files <- tibble(
+  file = str_remove(instagram_files, "^data/")
+)
+
+# Count files by format using regular expressions
+file_inventory <- all_files |>
+  mutate(
+    format = case_when(
+      str_detect(file, regex("\\.json$", ignore_case = TRUE)) ~ "JSON",
+      str_detect(file, regex("\\.csv$", ignore_case = TRUE)) ~ "CSV",
+      str_detect(file, regex("\\.jpg$", ignore_case = TRUE)) ~ "JPG",
+      str_detect(file, regex("\\.png$", ignore_case = TRUE)) ~ "PNG",
+      str_detect(file, regex("\\.webp$", ignore_case = TRUE)) ~ "WEBP",
+      str_detect(file, regex("\\.mp4$", ignore_case = TRUE)) ~ "MP4",
+      str_detect(file, regex("\\.ogg$", ignore_case = TRUE)) ~ "OGG",
+      str_detect(file, regex("\\.srt$", ignore_case = TRUE)) ~ "SRT",
+      TRUE ~ "No extension"
+    ),
+    format = factor(
+      format,
+      levels = c("JSON", "CSV", "JPG", "PNG", "WEBP", "MP4", "OGG", "SRT", "No extension")
+    )
+  ) |>
+  count(format, name = "n_files", .drop = FALSE)
+
+# Read the liked-post event log directly into events
+events <- fromJSON(
+  "data/instagram/your_instagram_activity/likes/liked_posts.json"
+)
+
+# Check how unnesting the nested labels would change the row count
+n_events_before <- nrow(events)
+event_labels <- events |>
+  select(timestamp, label_values) |>
+  unnest(label_values, keep_empty = TRUE)
+n_rows_unnested <- nrow(event_labels)
+
+# Extract one value from each nested label table without duplicating events
+get_label_value <- function(labels, target) {
+  values <- labels |>
+    filter(label == target, !is.na(value), value != "") |>
+    pull(value)
+
+  first(values, default = NA_character_)
+}
+
+events <- events |>
+  transmute(
+    timestamp,
+    caption = map_chr(label_values, get_label_value, target = "Caption"),
+    url = map_chr(label_values, get_label_value, target = "URL")
+  ) |>
+  mutate(
+    content_type = case_when(
+      str_detect(url, "/reel/") ~ "Reel",
+      str_detect(url, "/p/") ~ "Post",
+      TRUE ~ "Other"
+    )
+  )
+
+stopifnot(n_events_before == nrow(events))
+
+# Display the file inventory
+file_inventory |>
+  gt() |>
+  tab_header(
+    title = "Instagram export",
+    subtitle = md(
+      "512 files by format | Event log: **`liked_posts.json`**"
+    )
+  )
+
+# Display the first few liked-post events
+events |>
+  slice_head(n = 3) |>
+  mutate(
+    caption = str_trunc(replace_na(caption, "[No caption]"), width = 40),
+    url = str_trunc(url, width = 32)
+  ) |>
+  gt() |>
+  cols_label(
+    timestamp = "Unix timestamp",
+    caption = "Caption",
+    url = "URL",
+    content_type = "Type"
+  ) |>
+  tab_header(
+    title = "Liked-post events (`events`)",
+    subtitle = md(
+      "Source: **`liked_posts.json`** | 424 rows x 4 columns; one row per liked post"
+    )
+  )
 ```
+
+
 
 ## A. Take Inventory: Code {.scrollable}
 
@@ -130,7 +452,77 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 ```{r}
 #| label: p2-b
 #| echo: false
-# Your code here.
+
+# Instagram stores these numeric timestamps as Unix seconds in UTC.
+# with_tz() preserves each instant while displaying it in Pacific time.
+events <- events |>
+  mutate(
+    time = with_tz(
+      as_datetime(timestamp, tz = "UTC"),
+      tzone = "America/Los_Angeles"
+    )
+  )
+
+# Summarize the coverage of the event log
+log_start <- min(events$time, na.rm = TRUE)
+log_end <- max(events$time, na.rm = TRUE)
+log_duration <- as.duration(interval(log_start, log_end))
+span_days <- round(time_length(log_duration, unit = "days"), 1)
+
+time_summary <- tibble(
+  start = log_start,
+  end = log_end,
+  duration = log_duration
+)
+
+# Keep recent events available for checking against a remembered like
+recent_events <- events |>
+  arrange(desc(time)) |>
+  select(time, caption, url) |>
+  slice_head(n = 10)
+
+# Count likes for every weekday-hour combination
+events_by_time <- events |>
+  count(
+    day = wday(
+      time,
+      label = TRUE,
+      abbr = TRUE,
+      week_start = 1,
+      locale = "C"
+    ),
+    hour = hour(time),
+    name = "likes"
+  ) |>
+  complete(day, hour = 0:23, fill = list(likes = 0))
+
+# Display the required heatmap
+events_by_time |>
+  ggplot(aes(x = hour, y = day, fill = likes)) +
+  geom_tile(color = "white", linewidth = 0.3) +
+  scale_x_continuous(
+    breaks = seq(0, 21, by = 3),
+    labels = function(x) sprintf("%02d:00", x),
+    expand = c(0, 0)
+  ) +
+  scale_fill_viridis_c(option = "C", name = "Likes") +
+  labs(
+    title = "When I Liked Instagram Posts",
+    subtitle = paste0(
+      format(log_start, "%Y-%m-%d %H:%M %Z"),
+      " to ",
+      format(log_end, "%Y-%m-%d %H:%M %Z"),
+      " | Span: ", span_days, " days"
+    ),
+    x = "Hour of day (Pacific time)",
+    y = "Day of week"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid = element_blank(),
+    legend.position = "right",
+    plot.title = element_text(face = "bold")
+  )
 ```
 
 ## B. When Did It Happen?: Code {.scrollable}
@@ -146,7 +538,62 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 ```{r}
 #| label: p2-c
 #| echo: false
-# Your code here.
+#| fig-width: 9.5
+#| fig-height: 5.2
+
+# Extract every hashtag from the caption of each liked post
+hashtags <- events |>
+  transmute(
+    raw_hashtag = str_extract_all(
+      replace_na(caption, ""),
+      regex("#[[:alnum:]_]+")
+    )
+  ) |>
+  unnest_longer(raw_hashtag) |>
+  filter(!is.na(raw_hashtag)) |>
+  mutate(
+    clean_hashtag = raw_hashtag |>
+      str_to_lower() |>
+      str_remove("^#") |>
+      str_replace_all("_", " ") |>
+      str_squish()
+  )
+
+# Compare the most frequent values before and after cleaning
+raw_top_10 <- hashtags |>
+  count(raw_hashtag, sort = TRUE) |>
+  slice_head(n = 10)
+
+clean_top_10 <- hashtags |>
+  count(clean_hashtag, sort = TRUE) |>
+  slice_head(n = 10)
+
+# Display the required ordered bar chart
+clean_top_10 |>
+  mutate(clean_hashtag = fct_reorder(clean_hashtag, n)) |>
+  ggplot(aes(x = clean_hashtag, y = n)) +
+  geom_col(fill = "#C13584", width = 0.72) +
+  geom_text(aes(label = n), hjust = -0.25, size = 4.2) +
+  coord_flip() +
+  scale_y_continuous(
+    breaks = seq(0, 25, by = 5),
+    expand = expansion(mult = c(0, 0.08))
+  ) +
+  labs(
+    title = "Top Topics in Instagram Posts I Liked",
+    subtitle = paste0(
+      nrow(hashtags),
+      " hashtags; cleaned to lowercase without # or underscores"
+    ),
+    x = NULL,
+    y = "Number of occurrences"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold")
+  )
 ```
 
 ## C. What Did You Do?: Code {.scrollable}
@@ -157,12 +604,258 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 #| echo: true
 ```
 
-## D. Was I in Class?
+## D. Was I in Class? {.smaller}
 
 ```{r}
 #| label: p2-d
 #| echo: false
-# Your code here.
+
+# Only the class time windows matter for this analysis. Course names are
+# collapsed into one schedule period so the table answers "was I in class?"
+semester_2_start <- ymd("2026-03-02")
+day_offsets <- c(Mon = 0, Tue = 1, Wed = 2, Thu = 3, Fri = 4, Sat = 5, Sun = 6)
+
+add_semester_2_meetings <- function(day, week_numbers, start, end) {
+  tibble(
+    date = semester_2_start +
+      lubridate::weeks(week_numbers - 1) +
+      days(day_offsets[[day]]),
+    day = day,
+    course = "WHU Semester 2",
+    start = start,
+    end = end,
+    timezone = "Asia/Shanghai"
+  )
+}
+
+# Wuhan University Semester 2 meetings on or after April 6, 2026
+semester_2_schedule <- bind_rows(
+  add_semester_2_meetings("Sun", 13:15, 8, 12),
+  add_semester_2_meetings("Mon", 1:11, 8, 9 + 35 / 60),
+  add_semester_2_meetings("Mon", 15:16, 9 + 50 / 60, 11 + 25 / 60),
+  add_semester_2_meetings("Mon", 3:14, 9 + 50 / 60, 12.25),
+  add_semester_2_meetings("Mon", 1:16, 14, 15 + 35 / 60),
+  add_semester_2_meetings("Mon", 17, 13, 17),
+  add_semester_2_meetings("Mon", 1:12, 18.5, 20 + 55 / 60),
+  add_semester_2_meetings("Tue", 13:14, 8, 12),
+  add_semester_2_meetings("Tue", 1:8, 10 + 40 / 60, 12.25),
+  add_semester_2_meetings("Tue", c(1:9, 11), 14, 16 + 25 / 60),
+  add_semester_2_meetings("Tue", 17, 13, 17),
+  add_semester_2_meetings("Tue", 1:6, 18.5, 20 + 55 / 60),
+  add_semester_2_meetings("Wed", 2:9, 14, 16 + 25 / 60),
+  add_semester_2_meetings("Wed", 17, 13, 17),
+  add_semester_2_meetings("Wed", 2:9, 18.5, 20 + 5 / 60),
+  add_semester_2_meetings("Thu", 1:8, 9 + 50 / 60, 12.25),
+  add_semester_2_meetings("Thu", 14:15, 14, 16 + 25 / 60),
+  add_semester_2_meetings("Thu", 17, 13, 17),
+  add_semester_2_meetings("Thu", 15, 18.5, 20 + 55 / 60),
+  add_semester_2_meetings("Fri", 1:11, 8, 9 + 35 / 60),
+  add_semester_2_meetings("Fri", 13:14, 8, 12),
+  add_semester_2_meetings("Fri", 2:9, 14, 15 + 35 / 60),
+  add_semester_2_meetings("Fri", 17, 13, 17),
+  add_semester_2_meetings("Fri", 1:16, 18.5, 20 + 55 / 60),
+  add_semester_2_meetings("Sat", c(6, 8, 11:13), 8, 12),
+  add_semester_2_meetings("Sat", 10, 14, 16 + 25 / 60),
+  add_semester_2_meetings("Sat", 17, 13, 17)
+) |>
+  filter(date >= ymd("2026-04-06")) |>
+  distinct(date, start, end, .keep_all = TRUE)
+
+# Wuhan University's two-week third-term schedule
+week_1 <- tribble(
+  ~day, ~course, ~start, ~end,
+  "Sun", "WHU Third Term", 18.5, 20 + 55 / 60,
+  "Mon", "WHU Third Term", 9 + 50 / 60, 12.25,
+  "Mon", "WHU Third Term", 14, 16 + 25 / 60,
+  "Mon", "WHU Third Term", 18.5, 20 + 55 / 60,
+  "Tue", "WHU Third Term", 9 + 50 / 60, 12.25,
+  "Tue", "WHU Third Term", 14, 16 + 25 / 60,
+  "Tue", "WHU Third Term", 18.5, 20 + 55 / 60,
+  "Wed", "WHU Third Term", 9 + 50 / 60, 12.25,
+  "Wed", "WHU Third Term", 14, 16 + 25 / 60,
+  "Wed", "WHU Third Term", 18.5, 20 + 55 / 60,
+  "Thu", "WHU Third Term", 9 + 50 / 60, 12.25,
+  "Thu", "WHU Third Term", 14, 16 + 25 / 60,
+  "Thu", "WHU Third Term", 18.5, 20 + 55 / 60,
+  "Fri", "WHU Third Term", 9 + 50 / 60, 12.25,
+  "Fri", "WHU Third Term", 14, 16 + 25 / 60,
+  "Fri", "WHU Third Term", 18.5, 20 + 55 / 60,
+  "Sat", "WHU Third Term", 14, 16 + 25 / 60,
+  "Sat", "WHU Third Term", 18.5, 20 + 55 / 60
+)
+
+week_2 <- tribble(
+  ~day, ~course, ~start, ~end,
+  "Sun", "WHU Third Term", 14, 16 + 25 / 60,
+  "Sun", "WHU Third Term", 18.5, 20 + 55 / 60,
+  "Mon", "WHU Third Term", 9 + 50 / 60, 12.25,
+  "Mon", "WHU Third Term", 14, 16 + 25 / 60,
+  "Mon", "WHU Third Term", 18.5, 20 + 55 / 60,
+  "Tue", "WHU Third Term", 9 + 50 / 60, 12.25,
+  "Tue", "WHU Third Term", 14, 16 + 25 / 60,
+  "Tue", "WHU Third Term", 18.5, 20 + 55 / 60,
+  "Wed", "WHU Third Term", 9 + 50 / 60, 12.25,
+  "Wed", "WHU Third Term", 14, 16 + 25 / 60,
+  "Wed", "WHU Third Term", 18.5, 20 + 5 / 60,
+  "Thu", "WHU Third Term", 9 + 50 / 60, 12.25,
+  "Thu", "WHU Third Term", 14, 15 + 35 / 60,
+  "Fri", "WHU Third Term", 9 + 50 / 60, 12.25
+)
+
+day_order <- c("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+
+add_class_dates <- function(schedule_week, week_start) {
+  schedule_week |>
+    mutate(
+      date = ymd(week_start) + match(day, day_order) - 1,
+      timezone = "Asia/Shanghai"
+    )
+}
+
+whu_schedule <- bind_rows(
+  add_class_dates(week_1, "2026-07-05"),
+  add_class_dates(week_2, "2026-07-12")
+)
+
+# Add the Fall 2026 Berkeley lecture meetings
+berkeley_no_class <- ymd(c(
+  "2026-09-07",
+  "2026-11-11",
+  "2026-11-25",
+  "2026-11-26",
+  "2026-11-27"
+))
+
+add_berkeley_meetings <- function(course, meeting_days, start, end,
+                                   extra_exclusions = as.Date(character())) {
+  tibble(
+    date = seq(ymd("2026-08-26"), ymd("2026-12-04"), by = "day")
+  ) |>
+    mutate(
+      day = as.character(wday(date, label = TRUE, abbr = TRUE, locale = "C"))
+    ) |>
+    filter(
+      day %in% meeting_days,
+      !date %in% c(berkeley_no_class, extra_exclusions)
+    ) |>
+    transmute(
+      day,
+      course = course,
+      start = start,
+      end = end,
+      date,
+      timezone = "America/Los_Angeles"
+    )
+}
+
+stat133_schedule <- add_berkeley_meetings(
+  "STAT 133", c("Mon", "Wed", "Fri"), 8.5, 9 + 29 / 60
+)
+
+cs168_schedule <- add_berkeley_meetings(
+  "CS 168", c("Tue", "Thu"), 11, 12.5, ymd("2026-10-20")
+)
+
+econ110_schedule <- add_berkeley_meetings(
+  "ECON C110", "Thu", 17, 20
+)
+
+schedule <- bind_rows(
+  semester_2_schedule,
+  whu_schedule,
+  stat133_schedule,
+  cs168_schedule,
+  econ110_schedule
+)
+
+format_class_time <- function(decimal_hour) {
+  sprintf(
+    "%02d:%02d",
+    floor(decimal_hour),
+    round((decimal_hour - floor(decimal_hour)) * 60)
+  )
+}
+
+schedule |>
+  arrange(date, start, end) |>
+  transmute(
+    schedule_period = course,
+    date,
+    start = format_class_time(start),
+    end = format_class_time(end),
+    timezone
+  ) |>
+  write_tsv("data/current-semester-schedule.txt")
+
+# Add the columns requested by the assignment to events
+events <- events |>
+  mutate(
+    day = as.character(
+      wday(time, label = TRUE, abbr = TRUE, locale = "C")
+    ),
+    clock = hour(time) + minute(time) / 60,
+    event_id = row_number()
+  )
+
+# Make one local-time copy for each campus without changing event_id
+events_for_join <- bind_rows(
+  events |>
+    transmute(
+      event_id,
+      timezone = "America/Los_Angeles",
+      local_time = time
+    ),
+  events |>
+    transmute(
+      event_id,
+      timezone = "Asia/Shanghai",
+      local_time = with_tz(
+        as_datetime(timestamp, tz = "UTC"),
+        tzone = "Asia/Shanghai"
+      )
+    )
+) |>
+  mutate(
+    event_date = as_date(local_time),
+    day = as.character(
+      wday(local_time, label = TRUE, abbr = TRUE, locale = "C")
+    ),
+    clock = hour(local_time) + minute(local_time) / 60
+  )
+
+# The join grows because an event can match several classes on its weekday
+class_join <- schedule |>
+  left_join(events_for_join, by = c("timezone", "day"))
+
+n_events <- nrow(events)
+n_joined_rows <- nrow(class_join)
+
+events_in_class <- class_join |>
+  filter(
+    event_date == date,
+    between(clock, start, end)
+  )
+
+class_counts <- schedule |>
+  distinct(course) |>
+  left_join(
+    events_in_class |>
+      summarise(events = n_distinct(event_id), .by = course),
+    by = "course"
+  ) |>
+  mutate(events = replace_na(events, 0L)) |>
+  arrange(desc(events), course)
+
+# Display one row for each schedule period
+class_counts |>
+  gt() |>
+  cols_label(
+    course = "Schedule period",
+    events = "Distinct likes during class"
+  ) |>
+  tab_header(
+    title = "Instagram Activity During Class"
+  )
 ```
 
 ## D. Was I in Class?: Code {.scrollable}
@@ -178,7 +871,110 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 ```{r}
 #| label: p2-e
 #| echo: false
-# Your code here.
+#| fig-width: 9.5
+#| fig-height: 5.2
+
+# Fall 2026 classes began at midnight on August 26 in Pacific daylight time.
+# All later events in this log occurred before the daylight-saving transition.
+semester_start_timestamp <- 1787727600
+
+night_events <- events |>
+  filter(timestamp >= semester_start_timestamp) |>
+  mutate(
+    local_seconds = timestamp - 7 * 60 * 60,
+    local_date = as.Date(
+      floor(local_seconds / (24 * 60 * 60)),
+      origin = "1970-01-01"
+    ),
+    local_hour = floor((local_seconds %% (24 * 60 * 60)) / (60 * 60)),
+    day_type = if_else(
+      wday(local_date, week_start = 1) >= 6,
+      "Weekend",
+      "Weekday"
+    ),
+    is_night = local_hour >= 22 | local_hour < 5
+  )
+
+# Include dates with zero nighttime likes in the daily average.
+daily_night_likes <- tibble(
+  local_date = seq(
+    min(night_events$local_date),
+    max(night_events$local_date),
+    by = "day"
+  )
+) |>
+  mutate(
+    day_type = if_else(
+      wday(local_date, week_start = 1) >= 6,
+      "Weekend",
+      "Weekday"
+    )
+  ) |>
+  left_join(
+    night_events |>
+      filter(is_night) |>
+      count(local_date, name = "night_likes"),
+    by = "local_date"
+  ) |>
+  mutate(night_likes = replace_na(night_likes, 0L))
+
+night_summary <- daily_night_likes |>
+  summarise(
+    total_night_likes = sum(night_likes),
+    average_per_night = mean(night_likes),
+    .by = day_type
+  ) |>
+  mutate(day_type = factor(day_type, levels = c("Weekday", "Weekend"))) |>
+  arrange(day_type)
+
+weekday_average <- night_summary$average_per_night[
+  night_summary$day_type == "Weekday"
+]
+weekend_average <- night_summary$average_per_night[
+  night_summary$day_type == "Weekend"
+]
+weekend_change <- (weekend_average / weekday_average - 1) * 100
+
+night_summary |>
+  ggplot(aes(x = day_type, y = average_per_night, fill = day_type)) +
+  geom_col(width = 0.62) +
+  geom_text(
+    aes(label = scales::number(average_per_night, accuracy = 0.01)),
+    vjust = -0.45,
+    size = 5
+  ) +
+  scale_fill_manual(values = c("Weekday" = "#405DE6", "Weekend" = "#C13584")) +
+  scale_y_continuous(
+    limits = c(0, 1.4),
+    breaks = seq(0, 1.4, by = 0.2),
+    expand = expansion(mult = c(0, 0.02))
+  ) +
+  labs(
+    title = "Since Classes Began, Did I Like More Posts on Weekend Nights?",
+    subtitle = paste0(
+      "No. Weekend nights averaged ",
+      scales::number(weekend_average, accuracy = 0.01),
+      " likes versus ",
+      scales::number(weekday_average, accuracy = 0.01),
+      " on weekday nights—a ",
+      scales::number(abs(weekend_change), accuracy = 0.1),
+      "% decrease."
+    ),
+    caption = paste0(
+      "Aug 26–Oct 13; night = 10 PM–5 AM Pacific time. Limitation: likes do not measure ",
+      "all Instagram browsing."
+    ),
+    x = NULL,
+    y = "Average liked posts per night"
+  ) +
+  guides(fill = "none") +
+  theme_minimal(base_size = 14) +
+  theme(
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold"),
+    plot.caption = element_text(hjust = 0)
+  )
 ```
 
 ## E. Your Question: Code {.scrollable}
@@ -189,6 +985,28 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 #| echo: true
 ```
 
-## F. What Do They Know?
+## F. What Do They Know? {.smaller}
 
-[Your answer here.]
+::: {.columns}
+::: {.column width="50%"}
+### Likely inferences
+
+- **Routine:** active hours, weekday/weekend habits, and possible class times.
+- **Location:** the change in activity time suggests a move from Wuhan to Berkeley.
+- **Interests:** humor, Reels, basketball/NBA, cats, and gym content.
+- **Relationships:** followers, contacts, and messages reveal frequent interactions.
+:::
+
+::: {.column width="50%"}
+### Most uncertain inference
+
+**Whether I attended class.**
+
+- A like during class does not prove that I was physically there.
+- The class could have been remote or canceled, or I could have been on a break.
+- A wrong schedule or time zone would create false matches.
+- No likes during class do not prove that I attended.
+
+**These are behavioral inferences, not facts.**
+:::
+:::
