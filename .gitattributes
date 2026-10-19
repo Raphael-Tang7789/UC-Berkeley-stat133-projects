@@ -1,0 +1,25 @@
+* text=auto
+.gitattributes text eol=lf
+.gitignore text eol=lf
+
+*.qmd text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.mp4 binary
+*.ogg binary
+*.eot binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
