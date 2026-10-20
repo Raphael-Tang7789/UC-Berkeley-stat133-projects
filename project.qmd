@@ -29,7 +29,7 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 
 ```{r}
 #| label: setup
-#| include: false
+#| include: True
 # Load the packages you use here.
 library(tidyverse)
 library(jsonlite)
@@ -112,12 +112,36 @@ subscriptions <- read_csv(
 
 # Display the file in the export
 tibble(file = files) |>
-   gt()
+   gt() |>
+   tab_options(
+      table.font.size = px(20),
+      data_row.padding = px(4)
+   )
 
-# Display the first few rows of watches
+# Display a compact preview of the first few rows of watches
 watches |>
-   slice_head(n = 4) |>
-   gt()
+   slice_head(n = 3) |>
+   transmute(
+      Title = str_trunc(title, width = 46),
+      `Video URL` = str_trunc(titleUrl, width = 43),
+      `Recorded time` = str_remove(time, "\\.\\d+Z$")
+   ) |>
+   gt() |>
+   tab_header(
+      title = "Watch-history preview",
+      subtitle = "First 3 watch-history rows (selected raw columns)"
+   ) |>
+   cols_width(
+      Title ~ pct(42),
+      `Video URL` ~ pct(38),
+      `Recorded time` ~ pct(20)
+   ) |>
+   tab_options(
+      table.font.size = px(18),
+      data_row.padding = px(5),
+      heading.title.font.size = px(21),
+      heading.subtitle.font.size = px(15)
+   )
 ```
 
 ## B. Import: Code {.scrollable}
@@ -208,8 +232,12 @@ watches |>
          "%H:%M:%S"
       ),
       `Matching time in What We Did` = what_we_did_time
-   ) |>
-      gt()
+    ) |>
+      gt() |>
+      tab_options(
+         table.font.size = px(20),
+         data_row.padding = px(7)
+      )
 ```
 
 ## D. Check the Times: Code {.scrollable}
@@ -261,7 +289,12 @@ video_differences <- bind_rows(
 
 video_differences |>
    gt() |>
-   tab_header(title = "Playlist and watch-history differences")
+   tab_header(title = "Playlist and watch-history differences") |>
+   tab_options(
+      table.font.size = px(18),
+      data_row.padding = px(5),
+      heading.title.font.size = px(21)
+   )
 
 # Display the subscription-to-watch join
 subscribed_watched |>
@@ -270,7 +303,12 @@ subscribed_watched |>
       `Matched watch title` = title
    ) |>
    gt() |>
-   tab_header(title = "Subscriptions joined to watches")
+   tab_header(title = "Subscriptions joined to watches") |>
+   tab_options(
+      table.font.size = px(18),
+      data_row.padding = px(5),
+      heading.title.font.size = px(21)
+   )
 ```
 
 ## E. Join: Code {.scrollable}
@@ -289,13 +327,22 @@ subscribed_watched |>
 | Failed Rosling playback | The first Rosling page stalled and produced no watch record. |
 | First Texas Sun viewing | The complete viewing beginning at 12:56:12 was missing from watch history. |
 | Silent preview | The Central Limit Theorem preview in the search results produced no watch record. |
+
+## F. Compare to the Record
+
+| Action with no trace | What happened |
+|---|---|
 | Like | Liking the Natalia Lafourcade video did not appear in these files. |
 | Ads | None of the six ads, including the skipped St. Jude ad, appeared in the export. |
 | Playback progress | Pauses, stopping points, and whether a video played to the end were not recorded. |
 
 # Part 2: Your App, Your Data
 
-## A. Take Inventory {.smaller}
+**App:** Instagram
+
+**Focus event:** one Instagram post or Reel that I liked
+
+## A. Take Inventory
 
 ::: {.columns}
 ::: {.column width="50%"}
@@ -330,7 +377,7 @@ Posts, reels, stories, reposts, direct messages, AI chats, photos, videos, and a
 **Takeaway:** the export records not only what I posted, but also what I viewed,
 searched, liked, saved, who I interacted with, and how Instagram categorized me.
 
-## A. Take Inventory {.smaller}
+## A. Take Inventory
 
 ```{r}
 #| label: p2-a
@@ -405,36 +452,67 @@ events <- events |>
 
 stopifnot(n_events_before == nrow(events))
 
-# Display the file inventory
-file_inventory |>
+# Build a compact file-inventory table
+inventory_table <- file_inventory |>
   gt() |>
   tab_header(
     title = "Instagram export",
     subtitle = md(
       "512 files by format | Event log: **`liked_posts.json`**"
     )
+  ) |>
+  cols_label(
+    format = "Format",
+    n_files = "Files"
+  ) |>
+  tab_options(
+    table.font.size = px(17),
+    data_row.padding = px(3),
+    heading.padding = px(5),
+    heading.title.font.size = px(21),
+    heading.subtitle.font.size = px(14)
   )
 
-# Display the first few liked-post events
-events |>
+# Build a compact preview of the first few liked-post events
+events_table <- events |>
   slice_head(n = 3) |>
-  mutate(
-    caption = str_trunc(replace_na(caption, "[No caption]"), width = 40),
-    url = str_trunc(url, width = 32)
+  transmute(
+    `Unix time` = timestamp,
+    Caption = str_trunc(replace_na(caption, "[No caption]"), width = 32),
+    Type = content_type
   ) |>
   gt() |>
-  cols_label(
-    timestamp = "Unix timestamp",
-    caption = "Caption",
-    url = "URL",
-    content_type = "Type"
-  ) |>
   tab_header(
-    title = "Liked-post events (`events`)",
+    title = md("Liked-post events: **`events`**"),
     subtitle = md(
       "Source: **`liked_posts.json`** | 424 rows x 4 columns; one row per liked post"
     )
+  ) |>
+  cols_width(
+    `Unix time` ~ pct(25),
+    Caption ~ pct(55),
+    Type ~ pct(20)
+  ) |>
+  tab_options(
+    table.font.size = px(17),
+    data_row.padding = px(4),
+    heading.padding = px(5),
+    heading.title.font.size = px(21),
+    heading.subtitle.font.size = px(14)
   )
+
+# Place both required tables side by side so they fit on one slide
+htmltools::div(
+  style = "display: flex; gap: 18px; align-items: flex-start; width: 100%;",
+  htmltools::div(
+    style = "width: 34%;",
+    htmltools::HTML(as_raw_html(inventory_table))
+  ),
+  htmltools::div(
+    style = "width: 66%;",
+    htmltools::HTML(as_raw_html(events_table))
+  )
+)
 ```
 
 
@@ -604,7 +682,7 @@ clean_top_10 |>
 #| echo: true
 ```
 
-## D. Was I in Class? {.smaller}
+## D. Was I in Class?
 
 ```{r}
 #| label: p2-d
@@ -855,6 +933,11 @@ class_counts |>
   ) |>
   tab_header(
     title = "Instagram Activity During Class"
+  ) |>
+  tab_options(
+    table.font.size = px(21),
+    data_row.padding = px(7),
+    heading.title.font.size = px(24)
   )
 ```
 
