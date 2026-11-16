@@ -1,9 +1,23 @@
-Package: yourpackagename
-Title: Your Title Here
+Package: weathercompare
+Title: Compare Berkeley Weather with Any City
 Version: 0.1.0
 Authors@R: 
-    person("Your", "Name", , "you@berkeley.edu", role = c("aut", "cre"))
-Description: Your one-paragraph description here.
+    person("Raphael", "Tang", , "rapahe1keepsthefire@berkeley.edu", role = c("aut", "cre"))
+Description: Provides functions to retrieve daily weather data from the Open-Meteo API and compare Berkeley with any city using daily and monthly weather summaries.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
+Imports:
+    dplyr,
+    ggplot2,
+    httr2,
+    lubridate,
+    rlang,
+    tibble
+Config/roxygen2/version: 8.1.0
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Depends:
+    R (>= 3.5)
+LazyData: true

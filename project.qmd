@@ -1,6 +1,6 @@
 ---
-title: yourpackagename
-author: Your Name Here
+title: weathercompare
+author: Raphael Tang
 format: gfm
 output-file: README.md
 knitr:
@@ -25,16 +25,7 @@ your latest code. Load your other packages there too.
 The README must render without the API: offline, and without a key. Your
 analysis uses the data set you stored in Part 3. For anything that calls
 the API, and for test() and check(), run it at the console, show the code
-with `eval: false`, and paste the output below it in a plain code block:
-
-    ```{r}
-    #| eval: false
-    your_function("input")
-    ```
-
-    ```
-    [the output you got at the console]
-    ```
+with `eval: false`, and paste the output below it in a plain code block.
 
 Never put an API key in this file. Comments like this one don't show up
 on GitHub.
@@ -44,42 +35,120 @@ on GitHub.
 #| label: setup
 #| include: false
 devtools::load_all()
+data(weather_data)
+library(dplyr)
+library(ggplot2)
+library(lubridate)
 # Load the other packages you use here.
 ```
 
 ## Overview
 
-[Your answer here.]
+`weathercompare` retrieves daily weather data from the Open-Meteo API and
+compares any two cities selected by the user. It provides daily weather data,
+monthly temperature summaries, and monthly precipitation comparisons.
 
 ## Installation
+Install the development version of `weathercompare` from GitHub:
 
 ```{r}
 #| eval: false
-# Your code here.
+remotes::install_github("Raphael-Tang7789/weathercompare")
 ```
 
 ## Usage
 
-[Your answer here.]
+The package can retrieve daily weather data for any city and compare two
+cities over the same date range.
+
+For example, the following call retrieves daily weather data for Berkeley:
 
 ```{r}
 #| eval: false
-# Your code here.
+get_weather("Berkeley", "2020-01-01", "2022-12-31")
+```
+
+A typical result contains the date, city, maximum temperature, minimum
+temperature, and precipitation.
+
+The package can also retrieve and combine data for any two cities:
+
+```{r}
+#| eval: false
+get_comparison_data(
+  "Berkeley",
+  "Hangzhou",
+  "2020-01-01",
+  "2022-12-31"
+)
+```
+
+The saved package dataset contains five cities:
+```{r}
+head(weather_data)
 ```
 
 ## Analysis
 
-[Your answer here.]
+We compare Berkeley and Hangzhou using daily weather data from 2020 through 2022. The daily data are summarized by calendar month across the three years.
+
 
 ```{r}
-# Your code here.
+comparison_data <- weather_data |>
+  filter(.data$city %in% c("Berkeley", "Hangzhou"))
+
+comparison_monthly <- monthly_summary(comparison_data)
+
+comparison_monthly
 ```
+
+```{r}
+#| fig-cap: "Monthly average temperature and precipitation in Berkeley and Hangzhou, 2020–2022."
+
+plot_weather_dual_axis(
+  comparison_monthly,
+  start_date = "2020-01-01",
+  end_date = "2022-12-31"
+)
+```
+
+The monthly summary averages weather conditions for the same calendar month
+across the three years. This makes it possible to compare seasonal patterns
+between Berkeley and Hangzhou.
+
+The plot shows that the two cities have different seasonal temperature and
+precipitation patterns. The main limitation is that the data come from
+Open-Meteo weather models rather than a single local weather station, and a
+three-year period may not represent long-term climate conditions.
 
 ## Testing
 
-[Your answer here.]
+The package tests cover typical inputs, edge cases, and errors.
+
+Typical input tests check that `get_weather()` returns the documented columns
+and data types, that the number of rows matches the requested date range, and
+that `get_comparison_data()` returns data for both cities.
+
+Edge-case tests include short date ranges and incomplete monthly data.
+`monthly_summary()` warns when the data cover fewer than 28 days.
+
+Error tests check invalid date formats, reversed date ranges, missing columns,
+and invalid data-frame inputs.
+
+The plotting function is tested to ensure that it returns a `ggplot` object.
 
 ```{r}
 #| eval: false
-# Your code here.
+devtools::test()
+devtools::check()
 ```
+
+══ Results ═══════════════════════════════════════════════════════════
+Duration: 4.3 s
+
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 22 ]
+
+── R CMD check results ───────────────────── weathercompare 0.1.0 ────
+Duration: 26.5s
+
+0 errors ✔ | 0 warnings ✔ | 0 notes ✔
