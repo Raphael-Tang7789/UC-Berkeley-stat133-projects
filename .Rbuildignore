@@ -7,3 +7,6 @@
 ^\.Rproj\.user$
 ^\.positron$
 ^\.vscode$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$

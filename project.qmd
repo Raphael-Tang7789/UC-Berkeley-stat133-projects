@@ -109,6 +109,21 @@ weather_data |>
   ungroup()
 ```
 
+For a single city and a shorter date range, the package also plots daily
+temperature and precipitation together:
+
+```{r}
+#| fig-cap: "Daily average temperature and precipitation in Berkeley during January 2020."
+daily_weather <- weather_data |>
+  filter(
+    .data$city == "Berkeley",
+    .data$date >= as.Date("2020-01-01"),
+    .data$date <= as.Date("2020-01-31")
+  )
+
+plot_daily_weather(daily_weather)
+```
+
 ## Analysis
 
 We compare Berkeley and Hangzhou using daily weather data from 2020 through 2022. The daily data are summarized by calendar month across the three years.
@@ -141,6 +156,21 @@ The monthly summary for both cities is shown below:
 
 ```{r}
 comparison_monthly
+```
+
+We can also inspect daily variation within Berkeley during January 2020:
+
+```{r}
+#| fig-cap: "Daily average temperature and precipitation in Berkeley during January 2020."
+
+berkeley_daily <- weather_data |>
+  filter(
+    .data$city == "Berkeley",
+    .data$date >= as.Date("2020-01-01"),
+    .data$date <= as.Date("2020-01-31")
+  )
+
+plot_daily_weather(berkeley_daily)
 ```
 
 ```{r}

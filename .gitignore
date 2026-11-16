@@ -9,3 +9,4 @@
 
 # API keys: never commit them
 .Renviron
+docs

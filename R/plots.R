@@ -116,3 +116,141 @@ plot_weather_dual_axis <- function(
     )+
     ggplot2::theme_minimal()
 }
+
+#' Plot daily temperature and precipitation for one city
+#'
+#' @param data A data frame returned by [get_weather()].
+#' @param city Optional city to plot when `data` contains multiple cities.
+#' @param start_date Optional first date to include.
+#' @param end_date Optional last date to include.
+#'
+#' @returns A ggplot object with daily temperature and precipitation.
+#'
+#' @examplesIf interactive()
+#' daily <- get_weather("Berkeley", "2020-01-01", "2020-01-31")
+#' plot_daily_weather(daily)
+#'
+#' @export
+plot_daily_weather <- function(
+    data,
+    city = NULL,
+    start_date = NULL,
+    end_date = NULL) {
+  required_columns <- c(
+    "date",
+    "city",
+    "temperature_max",
+    "temperature_min",
+    "precipitation"
+  )
+
+  missing_columns <- setdiff(required_columns, names(data))
+
+  if (length(missing_columns) > 0L) {
+    stop(
+      "Missing required columns: ",
+      paste(missing_columns, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  plot_data <- data
+
+  if (!is.null(city)) {
+    if (!is.character(city) || length(city) != 1L || is.na(city)) {
+      stop("`city` must be a single city name.", call. = FALSE)
+    }
+
+    plot_data <- plot_data |>
+      dplyr::filter(.data$city == city)
+  }
+
+  if (dplyr::n_distinct(plot_data$city) != 1L) {
+    stop(
+      "`data` must contain exactly one city, or `city` must be provided.",
+      call. = FALSE
+    )
+  }
+
+  if (!is.null(start_date)) {
+    start_date <- as.Date(start_date, format = "%Y-%m-%d")
+    plot_data <- plot_data |>
+      dplyr::filter(.data$date >= start_date)
+  }
+
+  if (!is.null(end_date)) {
+    end_date <- as.Date(end_date, format = "%Y-%m-%d")
+    plot_data <- plot_data |>
+      dplyr::filter(.data$date <= end_date)
+  }
+
+  if (nrow(plot_data) == 0L) {
+    stop("No observations remain after filtering the data.", call. = FALSE)
+  }
+
+  max_temperature <- max(
+    (plot_data$temperature_max + plot_data$temperature_min) / 2,
+    na.rm = TRUE
+  )
+
+  max_precipitation <- max(plot_data$precipitation, na.rm = TRUE)
+
+  if (!is.finite(max_precipitation) || max_precipitation <= 0) {
+    stop(
+      "Precipitation must contain at least one positive value.",
+      call. = FALSE
+    )
+  }
+
+  if (!is.finite(max_temperature) || max_temperature <= 0) {
+    stop("Temperature must contain a positive value.", call. = FALSE)
+  }
+
+  scale_factor <- max_temperature / max_precipitation
+
+  plot_data <- plot_data |>
+    dplyr::mutate(
+      temperature_mean = (
+        .data$temperature_max + .data$temperature_min
+      ) / 2,
+      precipitation_scaled = .data$precipitation * scale_factor
+    )
+
+  city_name <- unique(plot_data$city)
+
+  ggplot2::ggplot(plot_data, ggplot2::aes(x = .data$date)) +
+    ggplot2::geom_col(
+      ggplot2::aes(y = .data$precipitation_scaled),
+      fill = "steelblue",
+      alpha = 0.45
+    ) +
+    ggplot2::geom_line(
+      ggplot2::aes(y = .data$temperature_mean),
+      color = "firebrick",
+      linewidth = 1
+    ) +
+    ggplot2::geom_point(
+      ggplot2::aes(y = .data$temperature_mean),
+      color = "firebrick",
+      size = 1.5
+    ) +
+    ggplot2::scale_x_date(
+      date_breaks = "1 week",
+      date_labels = "%b %d"
+    ) +
+    ggplot2::scale_y_continuous(
+      name = "Average temperature (degrees C)",
+      sec.axis = ggplot2::sec_axis(
+        ~ . / scale_factor,
+        name = "Precipitation (mm)"
+      )
+    ) +
+    ggplot2::labs(
+      title = paste("Daily Weather in", city_name),
+      x = "Date"
+    ) +
+    ggplot2::theme_minimal() +
+    ggplot2::theme(
+      axis.text.x = ggplot2::element_text(angle = 45, hjust = 1)
+    )
+}

@@ -17,3 +17,15 @@ test_that("plot_weather_dual_axis rejects incomplete data", {
     "Missing required columns"
   )
 })
+
+test_that("plot_daily_weather returns a ggplot object", {
+  weather <- get_weather(
+    "Berkeley",
+    "2020-01-01",
+    "2020-01-31"
+  )
+
+  plot <- plot_daily_weather(weather)
+
+  expect_s3_class(plot, "ggplot")
+})
