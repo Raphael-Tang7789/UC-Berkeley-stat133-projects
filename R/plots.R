@@ -1,6 +1,6 @@
 #' Plot monthly temperature and precipitation together
 #'
-#' @importFrom rlang .data
+#' @importFrom rlang .data .env
 #'
 #' @param data A data frame returned by [monthly_summary()].
 #' @param start_date Optional start date shown in the plot subtitle.
@@ -161,8 +161,10 @@ plot_daily_weather <- function(
       stop("`city` must be a single city name.", call. = FALSE)
     }
 
+    requested_city <- city
+
     plot_data <- plot_data |>
-      dplyr::filter(.data$city == city)
+      dplyr::filter(.data$city == .env$requested_city)
   }
 
   if (dplyr::n_distinct(plot_data$city) != 1L) {
@@ -236,7 +238,16 @@ plot_daily_weather <- function(
     ) +
     ggplot2::scale_x_date(
       date_breaks = "1 week",
-      date_labels = "%b %d"
+      labels = function(x) {
+        english_months <- c(
+          "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+        )
+        paste(
+          english_months[as.integer(format(x, "%m"))],
+          format(x, "%d")
+        )
+      }
     ) +
     ggplot2::scale_y_continuous(
       name = "Average temperature (degrees C)",

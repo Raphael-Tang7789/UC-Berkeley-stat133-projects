@@ -61,7 +61,29 @@ remotes::install_github("Raphael-Tang7789/weathercompare")
 The package can retrieve daily weather data for any city and compare two
 cities over the same date range.
 
-For example, the following call retrieves daily weather data for Berkeley:
+### `geocode_city()`
+
+`geocode_city()` searches the Open-Meteo Geocoding API and returns a city's
+name, country, latitude, longitude, and timezone.
+
+```{r}
+#| eval: false
+geocode_city("Hangzhou")
+```
+
+A typical result has one row and five columns:
+
+```text
+# A tibble: 1 x 5
+  city     country latitude longitude timezone
+  <chr>    <chr>      <dbl>     <dbl> <chr>
+1 Hangzhou China       30.3      120.2 Asia/Shanghai
+```
+
+### `get_weather()`
+
+`get_weather()` uses a city name and date range to retrieve daily maximum
+temperature, minimum temperature, and precipitation.
 
 ```{r}
 #| eval: false
@@ -80,6 +102,11 @@ weather_data |>
 ```
 
 The package can also retrieve and combine data for any two cities:
+
+### `get_comparison_data()`
+
+`get_comparison_data()` calls `get_weather()` for two cities and combines the
+two daily datasets into one data frame.
 
 ```{r}
 #| eval: false
@@ -109,6 +136,40 @@ weather_data |>
   ungroup()
 ```
 
+### `monthly_summary()`
+
+`monthly_summary()` converts daily data into calendar-month summaries. It
+returns average temperature, average precipitation, and average rainy days
+for each city and month.
+
+```{r}
+berkeley_hangzhou_monthly <- weather_data |>
+  filter(.data$city %in% c("Berkeley", "Hangzhou")) |>
+  monthly_summary()
+
+berkeley_hangzhou_monthly |>
+  slice_head(n = 6)
+```
+
+### `plot_weather_dual_axis()`
+
+`plot_weather_dual_axis()` creates a monthly plot with temperature lines and
+precipitation bars on separate y-axes.
+
+```{r}
+plot_weather_dual_axis(
+  berkeley_hangzhou_monthly,
+  start_date = "2020-01-01",
+  end_date = "2022-12-31"
+)
+```
+
+### `plot_daily_weather()`
+
+`plot_daily_weather()` creates a daily plot for one city. The x-axis shows
+dates, precipitation is shown with bars, and average temperature is shown
+with a line.
+
 For a single city and a shorter date range, the package also plots daily
 temperature and precipitation together:
 
@@ -126,51 +187,43 @@ plot_daily_weather(daily_weather)
 
 ## Analysis
 
-We compare Berkeley and Hangzhou using daily weather data from 2020 through 2022. The daily data are summarized by calendar month across the three years.
+### Question 1: How does Berkeley's weather vary across different periods?
 
+We first examine Berkeley's daily weather during January 2020. Using a
+shorter time period makes daily changes in temperature and precipitation
+easier to see.
+
+```{r}
+berkeley_daily <- weather_data |>
+  filter(.data$city == "Berkeley")
+```
+
+```{r}
+#| fig-cap: "Daily average temperature and precipitation in Berkeley during January 2020."
+
+plot_daily_weather(
+  berkeley_daily,
+  start_date = "2020-01-01",
+  end_date = "2020-01-31"
+)
+```
+
+The daily plot shows short-term variation in Berkeley's temperature and
+precipitation. Precipitation is more irregular than temperature, with some
+days having much larger values than the surrounding days.
+
+### Question 2: How does Berkeley's weather compare with another city in the world?
+
+Next, we compare Berkeley with Hangzhou using monthly summaries. The monthly
+values are averages across the same calendar month from 2020 through 2022.
 
 ```{r}
 comparison_data <- weather_data |>
   filter(.data$city %in% c("Berkeley", "Hangzhou"))
 
 comparison_monthly <- monthly_summary(comparison_data)
-```
 
-First, we visualize Berkeley alone to show its seasonal temperature and
-precipitation pattern:
-
-```{r}
-#| fig-cap: "Monthly average temperature and precipitation in Berkeley, 2020-2022."
-
-berkeley_monthly <- comparison_monthly |>
-  filter(.data$city == "Berkeley")
-
-plot_weather_dual_axis(
-  berkeley_monthly,
-  start_date = "2020-01-01",
-  end_date = "2022-12-31"
-)
-```
-
-The monthly summary for both cities is shown below:
-
-```{r}
 comparison_monthly
-```
-
-We can also inspect daily variation within Berkeley during January 2020:
-
-```{r}
-#| fig-cap: "Daily average temperature and precipitation in Berkeley during January 2020."
-
-berkeley_daily <- weather_data |>
-  filter(
-    .data$city == "Berkeley",
-    .data$date >= as.Date("2020-01-01"),
-    .data$date <= as.Date("2020-01-31")
-  )
-
-plot_daily_weather(berkeley_daily)
 ```
 
 ```{r}
@@ -183,14 +236,38 @@ plot_weather_dual_axis(
 )
 ```
 
-The monthly summary averages weather conditions for the same calendar month
-across the three years. This makes it possible to compare seasonal patterns
-between Berkeley and Hangzhou.
+The monthly comparison highlights differences in seasonal temperature and
+precipitation patterns between Berkeley and Hangzhou. A limitation is that
+the data come from Open-Meteo weather models rather than a single local
+weather station, and three years may not represent long-term climate.
 
-The plot shows that the two cities have different seasonal temperature and
-precipitation patterns. The main limitation is that the data come from
-Open-Meteo weather models rather than a single local weather station, and a
-three-year period may not represent long-term climate conditions.
+### Extension: How does the weather of one city compare with another city in the world?
+
+The same functions can compare any two cities included in the saved dataset.
+For example, we compare Tokyo and Sydney below.
+
+```{r}
+extension_data <- weather_data |>
+  filter(.data$city %in% c("Tokyo", "Sydney"))
+
+extension_monthly <- monthly_summary(extension_data)
+
+extension_monthly
+```
+
+```{r}
+#| fig-cap: "Monthly average temperature and precipitation in Tokyo and Sydney, 2020-2022."
+
+plot_weather_dual_axis(
+  extension_monthly,
+  start_date = "2020-01-01",
+  end_date = "2022-12-31"
+)
+```
+
+This extension demonstrates that `weathercompare` is not limited to Berkeley:
+users can compare the monthly seasonal patterns of any two cities available
+in the data.
 
 ## Testing
 

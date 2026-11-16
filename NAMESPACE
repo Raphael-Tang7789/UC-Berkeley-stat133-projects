@@ -6,4 +6,7 @@ export(get_weather)
 export(monthly_summary)
 export(plot_daily_weather)
 export(plot_weather_dual_axis)
-importFrom(rlang,.data)
+importFrom(rlang,
+  .data,
+  .env
+)
