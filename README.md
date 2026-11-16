@@ -69,24 +69,6 @@ get_weather("Berkeley", "2020-01-01", "2022-12-31")
 A typical result contains the date, city, maximum temperature, minimum
 temperature, and precipitation.
 
-The first rows of the saved Berkeley result are:
-
-``` r
-weather_data |>
-  filter(.data$city == "Berkeley") |>
-  slice_head(n = 6)
-```
-
-    # A tibble: 6 × 5
-      date       city     temperature_max temperature_min precipitation
-      <date>     <chr>              <dbl>           <dbl>         <dbl>
-    1 2020-01-01 Berkeley            16.5             5.6           0  
-    2 2020-01-02 Berkeley            14.6             6.1           0  
-    3 2020-01-03 Berkeley            14.3             5.1           0  
-    4 2020-01-04 Berkeley            13.3             6.3           0.7
-    5 2020-01-05 Berkeley            13.4             4.3           0  
-    6 2020-01-06 Berkeley            14               2.8           0  
-
 The package can also retrieve and combine data for any two cities:
 
 ### `get_comparison_data()`
@@ -123,7 +105,30 @@ weather_data |>
     5 2020-01-02 Hangzhou            11.8             6.6           1.6
     6 2020-01-03 Hangzhou            10.3             7.9           4.2
 
-The saved package dataset contains five cities:
+## The `weather_data` dataset
+
+`weather_data` is the saved daily dataset included with the package. It
+was created by calling the package’s own `get_weather()` function 15
+times: five cities over three one-year periods from 2020 through 2022.
+The dataset lets the README and package examples work without making new
+API requests.
+
+The five cities are Berkeley, Hangzhou, Tokyo, London, and Sydney. The
+data contain one row per city and date, with the following variables:
+
+- `date`: date of the observation;
+- `city`: city name;
+- `temperature_max`: daily maximum temperature in degrees Celsius;
+- `temperature_min`: daily minimum temperature in degrees Celsius;
+- `precipitation`: daily precipitation in millimeters.
+
+The dataset can be loaded with:
+
+``` r
+data(weather_data)
+```
+
+For example, the first three observations for every city are:
 
 ``` r
 weather_data |>
@@ -150,6 +155,15 @@ weather_data |>
     13 2020-01-01 Tokyo                8.3             1.2           0  
     14 2020-01-02 Tokyo               11.6             0             0  
     15 2020-01-03 Tokyo               10.4            -1.3           0  
+
+The full dataset documentation is available with:
+
+``` r
+?weather_data
+```
+
+The following functions use this daily dataset for local summaries and
+visualizations:
 
 ### `monthly_summary()`
 
@@ -202,7 +216,18 @@ weather_summary(weather_data)
 shows dates, precipitation is shown with bars, and average temperature
 is shown with a line.
 
-An example of this daily plot appears in the Analysis section below.
+``` r
+berkeley_daily <- weather_data |>
+  filter(.data$city == "Berkeley")
+
+plot_daily_weather(
+  berkeley_daily,
+  start_date = "2020-01-01",
+  end_date = "2020-01-31"
+)
+```
+
+![](man/figures/README-unnamed-chunk-11-1.png)
 
 ### `plot_monthly_weather()`
 
@@ -217,7 +242,7 @@ plot_monthly_weather(
 )
 ```
 
-![](man/figures/README-unnamed-chunk-10-1.png)
+![](man/figures/README-unnamed-chunk-12-1.png)
 
 ## Analysis
 
@@ -241,7 +266,7 @@ plot_daily_weather(
 ```
 
 ![Daily average temperature and precipitation in Berkeley during January
-2020.](man/figures/README-unnamed-chunk-12-1.png)
+2020.](man/figures/README-unnamed-chunk-14-1.png)
 
 The daily plot shows short-term variation in Berkeley’s temperature and
 precipitation. Precipitation is more irregular than temperature, with
@@ -287,7 +312,7 @@ plot_monthly_weather(
 ```
 
 ![Monthly average temperature and precipitation in Berkeley during
-2020.](man/figures/README-unnamed-chunk-14-1.png)
+2020.](man/figures/README-unnamed-chunk-16-1.png)
 
 The monthly summary makes Berkeley’s seasonal pattern easier to
 interpret than the daily plot alone. It also shows how daily
@@ -332,7 +357,7 @@ plot_monthly_weather(
 ```
 
 ![Monthly average temperature and precipitation in Berkeley and
-Hangzhou, 2020-2022.](man/figures/README-unnamed-chunk-16-1.png)
+Hangzhou, 2020-2022.](man/figures/README-unnamed-chunk-18-1.png)
 
 The monthly comparison highlights differences in seasonal temperature
 and precipitation patterns between Berkeley and Hangzhou. A limitation
@@ -378,7 +403,7 @@ plot_monthly_weather(
 ```
 
 ![Monthly average temperature and precipitation in London and Tokyo,
-2020-2022.](man/figures/README-unnamed-chunk-18-1.png)
+2020-2022.](man/figures/README-unnamed-chunk-20-1.png)
 
 This extension demonstrates that `weathercompare` is not limited to
 Berkeley: users can compare the monthly seasonal patterns of any two

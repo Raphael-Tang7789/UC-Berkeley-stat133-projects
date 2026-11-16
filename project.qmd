@@ -93,14 +93,6 @@ get_weather("Berkeley", "2020-01-01", "2022-12-31")
 A typical result contains the date, city, maximum temperature, minimum
 temperature, and precipitation.
 
-The first rows of the saved Berkeley result are:
-
-```{r}
-weather_data |>
-  filter(.data$city == "Berkeley") |>
-  slice_head(n = 6)
-```
-
 The package can also retrieve and combine data for any two cities:
 
 ### `get_comparison_data()`
@@ -128,13 +120,46 @@ weather_data |>
   ungroup()
 ```
 
-The saved package dataset contains five cities:
+## The `weather_data` dataset
+
+`weather_data` is the saved daily dataset included with the package. It was
+created by calling the package's own `get_weather()` function 15 times: five
+cities over three one-year periods from 2020 through 2022. The dataset lets
+the README and package examples work without making new API requests.
+
+The five cities are Berkeley, Hangzhou, Tokyo, London, and Sydney. The data
+contain one row per city and date, with the following variables:
+
+- `date`: date of the observation;
+- `city`: city name;
+- `temperature_max`: daily maximum temperature in degrees Celsius;
+- `temperature_min`: daily minimum temperature in degrees Celsius;
+- `precipitation`: daily precipitation in millimeters.
+
+The dataset can be loaded with:
+
+```{r}
+data(weather_data)
+```
+
+For example, the first three observations for every city are:
+
 ```{r}
 weather_data |>
   group_by(.data$city) |>
   slice_head(n = 3) |>
   ungroup()
 ```
+
+The full dataset documentation is available with:
+
+```{r}
+#| eval: false
+?weather_data
+```
+
+The following functions use this daily dataset for local summaries and
+visualizations:
 
 ### `monthly_summary()`
 
@@ -167,7 +192,16 @@ weather_summary(weather_data)
 dates, precipitation is shown with bars, and average temperature is shown
 with a line.
 
-An example of this daily plot appears in the Analysis section below.
+```{r}
+berkeley_daily <- weather_data |>
+  filter(.data$city == "Berkeley")
+
+plot_daily_weather(
+  berkeley_daily,
+  start_date = "2020-01-01",
+  end_date = "2020-01-31"
+)
+```
 
 ### `plot_monthly_weather()`
 
