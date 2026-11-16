@@ -176,21 +176,6 @@ berkeley_hangzhou_monthly |>
     5 Berkeley     5 May                   15.4               17.9             5.75
     6 Berkeley     6 Jun                   17.0                2.75            1.5 
 
-### `plot_weather_dual_axis()`
-
-`plot_weather_dual_axis()` creates a monthly plot with temperature lines
-and precipitation bars on separate y-axes.
-
-``` r
-plot_weather_dual_axis(
-  berkeley_hangzhou_monthly,
-  start_date = "2020-01-01",
-  end_date = "2022-12-31"
-)
-```
-
-![](man/figures/README-unnamed-chunk-9-1.png)
-
 ### `plot_daily_weather()`
 
 `plot_daily_weather()` creates a daily plot for one city. The x-axis
@@ -212,7 +197,22 @@ plot_daily_weather(daily_weather)
 ```
 
 ![Daily average temperature and precipitation in Berkeley during January
-2020.](man/figures/README-unnamed-chunk-10-1.png)
+2020.](man/figures/README-unnamed-chunk-9-1.png)
+
+### `plot_monthly_weather()`
+
+`plot_monthly_weather()` creates a monthly plot with temperature lines
+and precipitation bars on separate y-axes.
+
+``` r
+plot_monthly_weather(
+  berkeley_hangzhou_monthly,
+  start_date = "2020-01-01",
+  end_date = "2022-12-31"
+)
+```
+
+![](man/figures/README-unnamed-chunk-10-1.png)
 
 ## Analysis
 
@@ -273,7 +273,7 @@ comparison_monthly
     # ℹ 14 more rows
 
 ``` r
-plot_weather_dual_axis(
+plot_monthly_weather(
   comparison_monthly,
   start_date = "2020-01-01",
   end_date = "2022-12-31"
@@ -292,11 +292,11 @@ long-term climate.
 ### Extension: How does the weather of one city compare with another city in the world?
 
 The same functions can compare any two cities included in the saved
-dataset. For example, we compare Tokyo and Sydney below.
+dataset. For example, we compare London and Tokyo below.
 
 ``` r
 extension_data <- weather_data |>
-  filter(.data$city %in% c("Tokyo", "Sydney"))
+  filter(.data$city %in% c("London", "Tokyo"))
 
 extension_monthly <- monthly_summary(extension_data)
 
@@ -306,27 +306,27 @@ extension_monthly
     # A tibble: 24 × 6
        city   month month_name mean_temperature mean_precipitation mean_rainy_days
        <chr>  <dbl> <fct>                 <dbl>              <dbl>           <dbl>
-     1 Sydney     1 Jan                    22.4              114.             21.8
-     2 Sydney     2 Feb                    22.0              168.             22.5
-     3 Sydney     3 Mar                    20.8              217.             24.5
-     4 Sydney     4 Apr                    17.9               89.7            18  
-     5 Sydney     5 May                    14.8               83.9            13.8
-     6 Sydney     6 Jun                    12.6               39.5            13  
-     7 Sydney     7 Jul                    12.6              119.             14.8
-     8 Sydney     8 Aug                    13.5               63.3            15  
-     9 Sydney     9 Sep                    15.7               48.7            16  
-    10 Sydney    10 Oct                    17.7              108.             19.8
+     1 London     1 Jan                    4.88               63.3            17.2
+     2 London     2 Feb                    6.35               53.4            17.2
+     3 London     3 Mar                    7.37               55.7            19.8
+     4 London     4 Apr                    8.97               34.7            14  
+     5 London     5 May                   12.6                54.0            17.2
+     6 London     6 Jun                   16.6                70.4            19.2
+     7 London     7 Jul                   18.1                59.5            20  
+     8 London     8 Aug                   18.3                53.6            20.5
+     9 London     9 Sep                   16.4                45.2            17.2
+    10 London    10 Oct                   12.6               113.             23.5
     # ℹ 14 more rows
 
 ``` r
-plot_weather_dual_axis(
+plot_monthly_weather(
   extension_monthly,
   start_date = "2020-01-01",
   end_date = "2022-12-31"
 )
 ```
 
-![Monthly average temperature and precipitation in Tokyo and Sydney,
+![Monthly average temperature and precipitation in London and Tokyo,
 2020-2022.](man/figures/README-unnamed-chunk-16-1.png)
 
 This extension demonstrates that `weathercompare` is not limited to

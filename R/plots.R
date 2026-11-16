@@ -9,10 +9,10 @@
 #' @returns A ggplot object with temperature lines and precipitation bars.
 #'
 #' @examplesIf interactive()
-#' plot_weather_dual_axis(comparison_monthly)
+#' plot_monthly_weather(comparison_monthly)
 #'
 #' @export
-plot_weather_dual_axis <- function(
+plot_monthly_weather <- function(
     data,
     start_date = NULL,
     end_date = NULL) {

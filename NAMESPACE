@@ -5,7 +5,7 @@ export(get_comparison_data)
 export(get_weather)
 export(monthly_summary)
 export(plot_daily_weather)
-export(plot_weather_dual_axis)
+export(plot_monthly_weather)
 importFrom(rlang,
   .data,
   .env

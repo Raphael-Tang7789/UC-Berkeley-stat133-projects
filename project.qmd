@@ -151,19 +151,6 @@ berkeley_hangzhou_monthly |>
   slice_head(n = 6)
 ```
 
-### `plot_weather_dual_axis()`
-
-`plot_weather_dual_axis()` creates a monthly plot with temperature lines and
-precipitation bars on separate y-axes.
-
-```{r}
-plot_weather_dual_axis(
-  berkeley_hangzhou_monthly,
-  start_date = "2020-01-01",
-  end_date = "2022-12-31"
-)
-```
-
 ### `plot_daily_weather()`
 
 `plot_daily_weather()` creates a daily plot for one city. The x-axis shows
@@ -183,6 +170,19 @@ daily_weather <- weather_data |>
   )
 
 plot_daily_weather(daily_weather)
+```
+
+### `plot_monthly_weather()`
+
+`plot_monthly_weather()` creates a monthly plot with temperature lines and
+precipitation bars on separate y-axes.
+
+```{r}
+plot_monthly_weather(
+  berkeley_hangzhou_monthly,
+  start_date = "2020-01-01",
+  end_date = "2022-12-31"
+)
 ```
 
 ## Analysis
@@ -229,7 +229,7 @@ comparison_monthly
 ```{r}
 #| fig-cap: "Monthly average temperature and precipitation in Berkeley and Hangzhou, 2020-2022."
 
-plot_weather_dual_axis(
+plot_monthly_weather(
   comparison_monthly,
   start_date = "2020-01-01",
   end_date = "2022-12-31"
@@ -244,11 +244,11 @@ weather station, and three years may not represent long-term climate.
 ### Extension: How does the weather of one city compare with another city in the world?
 
 The same functions can compare any two cities included in the saved dataset.
-For example, we compare Tokyo and Sydney below.
+For example, we compare London and Tokyo below.
 
 ```{r}
 extension_data <- weather_data |>
-  filter(.data$city %in% c("Tokyo", "Sydney"))
+  filter(.data$city %in% c("London", "Tokyo"))
 
 extension_monthly <- monthly_summary(extension_data)
 
@@ -256,9 +256,9 @@ extension_monthly
 ```
 
 ```{r}
-#| fig-cap: "Monthly average temperature and precipitation in Tokyo and Sydney, 2020-2022."
+#| fig-cap: "Monthly average temperature and precipitation in London and Tokyo, 2020-2022."
 
-plot_weather_dual_axis(
+plot_monthly_weather(
   extension_monthly,
   start_date = "2020-01-01",
   end_date = "2022-12-31"
