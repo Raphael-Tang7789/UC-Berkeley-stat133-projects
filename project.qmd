@@ -71,6 +71,14 @@ get_weather("Berkeley", "2020-01-01", "2022-12-31")
 A typical result contains the date, city, maximum temperature, minimum
 temperature, and precipitation.
 
+The first rows of the saved Berkeley result are:
+
+```{r}
+weather_data |>
+  filter(.data$city == "Berkeley") |>
+  slice_head(n = 6)
+```
+
 The package can also retrieve and combine data for any two cities:
 
 ```{r}
@@ -83,9 +91,22 @@ get_comparison_data(
 )
 ```
 
+The first rows returned for each city are:
+
+```{r}
+weather_data |>
+  filter(.data$city %in% c("Berkeley", "Hangzhou")) |>
+  group_by(.data$city) |>
+  slice_head(n = 3) |>
+  ungroup()
+```
+
 The saved package dataset contains five cities:
 ```{r}
-head(weather_data)
+weather_data |>
+  group_by(.data$city) |>
+  slice_head(n = 3) |>
+  ungroup()
 ```
 
 ## Analysis
@@ -98,12 +119,32 @@ comparison_data <- weather_data |>
   filter(.data$city %in% c("Berkeley", "Hangzhou"))
 
 comparison_monthly <- monthly_summary(comparison_data)
+```
 
+First, we visualize Berkeley alone to show its seasonal temperature and
+precipitation pattern:
+
+```{r}
+#| fig-cap: "Monthly average temperature and precipitation in Berkeley, 2020-2022."
+
+berkeley_monthly <- comparison_monthly |>
+  filter(.data$city == "Berkeley")
+
+plot_weather_dual_axis(
+  berkeley_monthly,
+  start_date = "2020-01-01",
+  end_date = "2022-12-31"
+)
+```
+
+The monthly summary for both cities is shown below:
+
+```{r}
 comparison_monthly
 ```
 
 ```{r}
-#| fig-cap: "Monthly average temperature and precipitation in Berkeley and Hangzhou, 2020–2022."
+#| fig-cap: "Monthly average temperature and precipitation in Berkeley and Hangzhou, 2020-2022."
 
 plot_weather_dual_axis(
   comparison_monthly,

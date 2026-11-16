@@ -49,21 +49,12 @@ get_weather("Berkeley", "2020-01-01", "2022-12-31")
 A typical result contains the date, city, maximum temperature, minimum
 temperature, and precipitation.
 
-The package can also retrieve and combine data for any two cities:
+The first rows of the saved Berkeley result are:
 
 ``` r
-get_comparison_data(
-  "Berkeley",
-  "Hangzhou",
-  "2020-01-01",
-  "2022-12-31"
-)
-```
-
-The saved package dataset contains five cities:
-
-``` r
-head(weather_data)
+weather_data |>
+  filter(.data$city == "Berkeley") |>
+  slice_head(n = 6)
 ```
 
     # A tibble: 6 × 5
@@ -76,6 +67,65 @@ head(weather_data)
     5 2020-01-05 Berkeley            13.4             4.3           0  
     6 2020-01-06 Berkeley            14               2.8           0  
 
+The package can also retrieve and combine data for any two cities:
+
+``` r
+get_comparison_data(
+  "Berkeley",
+  "Hangzhou",
+  "2020-01-01",
+  "2022-12-31"
+)
+```
+
+The first rows returned for each city are:
+
+``` r
+weather_data |>
+  filter(.data$city %in% c("Berkeley", "Hangzhou")) |>
+  group_by(.data$city) |>
+  slice_head(n = 3) |>
+  ungroup()
+```
+
+    # A tibble: 6 × 5
+      date       city     temperature_max temperature_min precipitation
+      <date>     <chr>              <dbl>           <dbl>         <dbl>
+    1 2020-01-01 Berkeley            16.5             5.6           0  
+    2 2020-01-02 Berkeley            14.6             6.1           0  
+    3 2020-01-03 Berkeley            14.3             5.1           0  
+    4 2020-01-01 Hangzhou             9.7            -2.4           0  
+    5 2020-01-02 Hangzhou            11.8             6.6           1.6
+    6 2020-01-03 Hangzhou            10.3             7.9           4.2
+
+The saved package dataset contains five cities:
+
+``` r
+weather_data |>
+  group_by(.data$city) |>
+  slice_head(n = 3) |>
+  ungroup()
+```
+
+    # A tibble: 15 × 5
+       date       city     temperature_max temperature_min precipitation
+       <date>     <chr>              <dbl>           <dbl>         <dbl>
+     1 2020-01-01 Berkeley            16.5             5.6           0  
+     2 2020-01-02 Berkeley            14.6             6.1           0  
+     3 2020-01-03 Berkeley            14.3             5.1           0  
+     4 2020-01-01 Hangzhou             9.7            -2.4           0  
+     5 2020-01-02 Hangzhou            11.8             6.6           1.6
+     6 2020-01-03 Hangzhou            10.3             7.9           4.2
+     7 2020-01-01 London               6.6             1.8           0  
+     8 2020-01-02 London              10.1             5.7           0  
+     9 2020-01-03 London              10.8             3.3           3.1
+    10 2020-01-01 Sydney              24.2            19.4           0  
+    11 2020-01-02 Sydney              25.4            20.3           0.7
+    12 2020-01-03 Sydney              29              20.9           1.9
+    13 2020-01-01 Tokyo                8.3             1.2           0  
+    14 2020-01-02 Tokyo               11.6             0             0  
+    15 2020-01-03 Tokyo               10.4            -1.3           0  
+
 ## Analysis
 
 We compare Berkeley and Hangzhou using daily weather data from 2020
@@ -87,7 +137,28 @@ comparison_data <- weather_data |>
   filter(.data$city %in% c("Berkeley", "Hangzhou"))
 
 comparison_monthly <- monthly_summary(comparison_data)
+```
 
+First, we visualize Berkeley alone to show its seasonal temperature and
+precipitation pattern:
+
+``` r
+berkeley_monthly <- comparison_monthly |>
+  filter(.data$city == "Berkeley")
+
+plot_weather_dual_axis(
+  berkeley_monthly,
+  start_date = "2020-01-01",
+  end_date = "2022-12-31"
+)
+```
+
+![Monthly average temperature and precipitation in Berkeley,
+2020-2022.](man/figures/README-unnamed-chunk-8-1.png)
+
+The monthly summary for both cities is shown below:
+
+``` r
 comparison_monthly
 ```
 
@@ -115,7 +186,7 @@ plot_weather_dual_axis(
 ```
 
 ![Monthly average temperature and precipitation in Berkeley and
-Hangzhou, 2020–2022.](man/figures/README-unnamed-chunk-6-1.png)
+Hangzhou, 2020-2022.](man/figures/README-unnamed-chunk-10-1.png)
 
 The monthly summary averages weather conditions for the same calendar
 month across the three years. This makes it possible to compare seasonal
