@@ -15,17 +15,25 @@ geocode_city <- function(city) {
     stop("`city` must be a single non-empty character string.", call. = FALSE)
   }
 
-  response <- httr2::request(
-    "https://geocoding-api.open-meteo.com/v1/search"
-  ) |>
-    httr2::req_url_query(
-      name = city,
-      count = 1,
-      language = "en",
-      format = "json"
+  response <- tryCatch(
+    httr2::request(
+      "https://geocoding-api.open-meteo.com/v1/search"
     ) |>
-    httr2::req_timeout(20) |>
-    httr2::req_perform()
+      httr2::req_url_query(
+        name = city,
+        count = 1,
+        language = "en",
+        format = "json"
+      ) |>
+      httr2::req_timeout(20) |>
+      httr2::req_perform(),
+    error = function(e) {
+      stop(
+        "Could not connect to the Open-Meteo geocoding service. Check your internet connection.",
+        call. = FALSE
+      )
+    }
+  )
 
   body <- httr2::resp_body_json(response)
 

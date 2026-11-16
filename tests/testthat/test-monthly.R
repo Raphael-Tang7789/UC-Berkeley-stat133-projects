@@ -1,9 +1,6 @@
 test_that("monthly_summary returns monthly columns", {
-  weather <- get_weather(
-    "Hangzhou",
-    "2020-01-01",
-    "2022-12-31"
-  )
+  weather <- weather_fixture() |>
+    dplyr::filter(.data$city == "Hangzhou")
 
   monthly <- monthly_summary(weather)
 
@@ -25,11 +22,12 @@ test_that("monthly_summary returns monthly columns", {
 })
 
 test_that("monthly_summary warns about incomplete months", {
-  weather <- get_weather(
-    "Hangzhou",
-    "2022-01-01",
-    "2022-01-10"
-  )
+  weather <- weather_fixture() |>
+    dplyr::filter(
+      .data$city == "Hangzhou",
+      .data$date >= as.Date("2022-01-01"),
+      .data$date <= as.Date("2022-01-10")
+    )
 
   expect_warning(
     monthly_summary(weather),

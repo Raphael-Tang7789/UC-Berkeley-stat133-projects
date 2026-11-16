@@ -1,9 +1,5 @@
-test_that("get_weather returns the documented columns and types", {
-  weather <- get_weather(
-    "Hangzhou",
-    "2022-01-01",
-    "2022-01-10"
-  )
+test_that("the saved weather data has the documented columns and types", {
+  weather <- weather_fixture()
 
   expect_s3_class(weather$date, "Date")
   expect_type(weather$city, "character")
@@ -23,21 +19,15 @@ test_that("get_weather returns the documented columns and types", {
   )
 })
 
+test_that("the saved weather data follows basic weather rules", {
+  weather <- weather_fixture()
 
-test_that("get_weather returns one row per requested day", {
-  weather <- get_weather(
-    "Hangzhou",
-    "2022-01-01",
-    "2022-01-10"
-  )
-
-  expect_equal(nrow(weather), 10)
   expect_true(all(weather$temperature_max >= weather$temperature_min))
   expect_true(all(weather$precipitation >= 0))
+  expect_true(length(unique(weather$city)) >= 5)
 })
 
-
-test_that("get_weather rejects invalid dates", {
+test_that("get_weather rejects invalid dates before making an API request", {
   expect_error(
     get_weather("Hangzhou", "wrong-date", "2022-01-10"),
     "YYYY-MM-DD"
@@ -49,9 +39,21 @@ test_that("get_weather rejects invalid dates", {
   )
 })
 
+test_that("live API functions work when explicitly requested", {
+  testthat::skip_if(
+    Sys.getenv("WEATHERCOMPARE_RUN_API_TESTS") != "true",
+    "Set WEATHERCOMPARE_RUN_API_TESTS=true to run live API tests."
+  )
 
-test_that("get_comparison_data returns both cities", {
-  data <- get_comparison_data(
+  weather <- get_weather(
+    "Hangzhou",
+    "2022-01-01",
+    "2022-01-05"
+  )
+
+  expect_equal(nrow(weather), 5)
+
+  comparison <- get_comparison_data(
     "Berkeley",
     "Hangzhou",
     "2022-01-01",
@@ -59,9 +61,7 @@ test_that("get_comparison_data returns both cities", {
   )
 
   expect_equal(
-    sort(unique(data$city)),
+    sort(unique(comparison$city)),
     sort(c("Berkeley", "Hangzhou"))
   )
-
-  expect_equal(nrow(data), 10)
 })

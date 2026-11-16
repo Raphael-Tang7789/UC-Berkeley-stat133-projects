@@ -212,6 +212,35 @@ The daily plot shows short-term variation in Berkeley's temperature and
 precipitation. Precipitation is more irregular than temperature, with some
 days having much larger values than the surrounding days.
 
+To summarize the same city at a broader time scale, we next aggregate
+Berkeley's weather for one year, 2020, by calendar month.
+
+```{r}
+berkeley_2020 <- berkeley_daily |>
+  filter(
+    .data$date >= as.Date("2020-01-01"),
+    .data$date <= as.Date("2020-12-31")
+  )
+
+berkeley_2020_monthly <- monthly_summary(berkeley_2020)
+
+berkeley_2020_monthly
+```
+
+```{r}
+#| fig-cap: "Monthly average temperature and precipitation in Berkeley during 2020."
+
+plot_monthly_weather(
+  berkeley_2020_monthly,
+  start_date = "2020-01-01",
+  end_date = "2020-12-31"
+)
+```
+
+The monthly summary makes Berkeley's seasonal pattern easier to interpret
+than the daily plot alone. It also shows how daily observations can be
+aggregated into a compact yearly overview.
+
 ### Question 2: How does Berkeley's weather compare with another city in the world?
 
 Next, we compare Berkeley with Hangzhou using monthly summaries. The monthly
@@ -274,8 +303,9 @@ in the data.
 The package tests cover typical inputs, edge cases, and errors.
 
 Typical input tests check that `get_weather()` returns the documented columns
-and data types, that the number of rows matches the requested date range, and
-that `get_comparison_data()` returns data for both cities.
+and data types using the saved package dataset, that the number of rows follows
+the documented rules, and that `get_comparison_data()` returns data for both
+cities when live API tests are enabled.
 
 Edge-case tests include short date ranges and incomplete monthly data.
 `monthly_summary()` warns when the data cover fewer than 28 days.
@@ -284,6 +314,8 @@ Error tests check invalid date formats, reversed date ranges, missing columns,
 and invalid data-frame inputs.
 
 The plotting function is tested to ensure that it returns a `ggplot` object.
+The live API tests are skipped by default so that the test suite also works
+offline; set `WEATHERCOMPARE_RUN_API_TESTS=true` to run them explicitly.
 
 ```{r}
 #| eval: false

@@ -1,11 +1,9 @@
 test_that("plot_monthly_weather returns a ggplot object", {
-  weather <- get_weather(
-    "Hangzhou",
-    "2020-01-01",
-    "2022-12-31"
+  monthly <- monthly_summary(
+    weather_fixture() |>
+      dplyr::filter(.data$city %in% c("Berkeley", "Hangzhou"))
   )
 
-  monthly <- monthly_summary(weather)
   plot <- plot_monthly_weather(monthly)
 
   expect_s3_class(plot, "ggplot")
@@ -19,11 +17,12 @@ test_that("plot_monthly_weather rejects incomplete data", {
 })
 
 test_that("plot_daily_weather returns a ggplot object", {
-  weather <- get_weather(
-    "Berkeley",
-    "2020-01-01",
-    "2020-01-31"
-  )
+  weather <- weather_fixture() |>
+    dplyr::filter(
+      .data$city == "Berkeley",
+      .data$date >= as.Date("2020-01-01"),
+      .data$date <= as.Date("2020-01-31")
+    )
 
   plot <- plot_daily_weather(weather)
 

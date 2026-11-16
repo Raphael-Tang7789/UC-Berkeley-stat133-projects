@@ -242,6 +242,52 @@ The daily plot shows short-term variation in Berkeley’s temperature and
 precipitation. Precipitation is more irregular than temperature, with
 some days having much larger values than the surrounding days.
 
+To summarize the same city at a broader time scale, we next aggregate
+Berkeley’s weather for one year, 2020, by calendar month.
+
+``` r
+berkeley_2020 <- berkeley_daily |>
+  filter(
+    .data$date >= as.Date("2020-01-01"),
+    .data$date <= as.Date("2020-12-31")
+  )
+
+berkeley_2020_monthly <- monthly_summary(berkeley_2020)
+
+berkeley_2020_monthly
+```
+
+    # A tibble: 12 × 6
+       city     month month_name mean_temperature mean_precipitation mean_rainy_days
+       <chr>    <dbl> <fct>                 <dbl>              <dbl>           <dbl>
+     1 Berkeley     1 Jan                    9.51               44.7              16
+     2 Berkeley     2 Feb                   11.8                 0                 0
+     3 Berkeley     3 Mar                   11.0                61.1              18
+     4 Berkeley     4 Apr                   13.7                24.2               4
+     5 Berkeley     5 May                   16.4                27.7              10
+     6 Berkeley     6 Jun                   17.8                 0                 0
+     7 Berkeley     7 Jul                   17.3                 0                 0
+     8 Berkeley     8 Aug                   19.7                 0                 0
+     9 Berkeley     9 Sep                   20.6                 0                 0
+    10 Berkeley    10 Oct                   19.5                 0.3               2
+    11 Berkeley    11 Nov                   12.2                20.6               4
+    12 Berkeley    12 Dec                   10.1                43.3              10
+
+``` r
+plot_monthly_weather(
+  berkeley_2020_monthly,
+  start_date = "2020-01-01",
+  end_date = "2020-12-31"
+)
+```
+
+![Monthly average temperature and precipitation in Berkeley during
+2020.](man/figures/README-unnamed-chunk-14-1.png)
+
+The monthly summary makes Berkeley’s seasonal pattern easier to
+interpret than the daily plot alone. It also shows how daily
+observations can be aggregated into a compact yearly overview.
+
 ### Question 2: How does Berkeley’s weather compare with another city in the world?
 
 Next, we compare Berkeley with Hangzhou using monthly summaries. The
@@ -281,7 +327,7 @@ plot_monthly_weather(
 ```
 
 ![Monthly average temperature and precipitation in Berkeley and
-Hangzhou, 2020-2022.](man/figures/README-unnamed-chunk-14-1.png)
+Hangzhou, 2020-2022.](man/figures/README-unnamed-chunk-16-1.png)
 
 The monthly comparison highlights differences in seasonal temperature
 and precipitation patterns between Berkeley and Hangzhou. A limitation
@@ -327,7 +373,7 @@ plot_monthly_weather(
 ```
 
 ![Monthly average temperature and precipitation in London and Tokyo,
-2020-2022.](man/figures/README-unnamed-chunk-16-1.png)
+2020-2022.](man/figures/README-unnamed-chunk-18-1.png)
 
 This extension demonstrates that `weathercompare` is not limited to
 Berkeley: users can compare the monthly seasonal patterns of any two
@@ -338,9 +384,9 @@ cities available in the data.
 The package tests cover typical inputs, edge cases, and errors.
 
 Typical input tests check that `get_weather()` returns the documented
-columns and data types, that the number of rows matches the requested
-date range, and that `get_comparison_data()` returns data for both
-cities.
+columns and data types using the saved package dataset, that the number
+of rows follows the documented rules, and that `get_comparison_data()`
+returns data for both cities when live API tests are enabled.
 
 Edge-case tests include short date ranges and incomplete monthly data.
 `monthly_summary()` warns when the data cover fewer than 28 days.
@@ -349,7 +395,9 @@ Error tests check invalid date formats, reversed date ranges, missing
 columns, and invalid data-frame inputs.
 
 The plotting function is tested to ensure that it returns a `ggplot`
-object.
+object. The live API tests are skipped by default so that the test suite
+also works offline; set `WEATHERCOMPARE_RUN_API_TESTS=true` to run them
+explicitly.
 
 ``` r
 devtools::test()

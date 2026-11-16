@@ -36,24 +36,32 @@ get_weather <- function(city, start_date, end_date) {
 
   location <- geocode_city(city)
 
-  response <- httr2::request(
-    "https://archive-api.open-meteo.com/v1/archive"
-  ) |>
-    httr2::req_url_query(
-      latitude = location$latitude,
-      longitude = location$longitude,
-      start_date = as.character(start),
-      end_date = as.character(end),
-      daily = paste(
-        "temperature_2m_max",
-        "temperature_2m_min",
-        "precipitation_sum",
-        sep = ","
-      ),
-      timezone = location$timezone
+  response <- tryCatch(
+    httr2::request(
+      "https://archive-api.open-meteo.com/v1/archive"
     ) |>
-    httr2::req_timeout(30) |>
-    httr2::req_perform()
+      httr2::req_url_query(
+        latitude = location$latitude,
+        longitude = location$longitude,
+        start_date = as.character(start),
+        end_date = as.character(end),
+        daily = paste(
+          "temperature_2m_max",
+          "temperature_2m_min",
+          "precipitation_sum",
+          sep = ","
+        ),
+        timezone = location$timezone
+      ) |>
+      httr2::req_timeout(30) |>
+      httr2::req_perform(),
+    error = function(e) {
+      stop(
+        "Could not retrieve weather data from Open-Meteo. Check your internet connection and date range.",
+        call. = FALSE
+      )
+    }
+  )
 
   body <- httr2::resp_body_json(response)
 
