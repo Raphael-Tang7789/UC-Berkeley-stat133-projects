@@ -6,6 +6,7 @@ export(get_weather)
 export(monthly_summary)
 export(plot_daily_weather)
 export(plot_monthly_weather)
+export(weather_summary)
 importFrom(rlang,
   .data,
   .env

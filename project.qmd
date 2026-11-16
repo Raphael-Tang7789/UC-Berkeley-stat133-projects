@@ -151,26 +151,23 @@ berkeley_hangzhou_monthly |>
   slice_head(n = 6)
 ```
 
+### `weather_summary()`
+
+`weather_summary()` provides one overall summary row for each city, including
+the number of observations, average temperature, total precipitation, rainy
+days, and temperature extremes.
+
+```{r}
+weather_summary(weather_data)
+```
+
 ### `plot_daily_weather()`
 
 `plot_daily_weather()` creates a daily plot for one city. The x-axis shows
 dates, precipitation is shown with bars, and average temperature is shown
 with a line.
 
-For a single city and a shorter date range, the package also plots daily
-temperature and precipitation together:
-
-```{r}
-#| fig-cap: "Daily average temperature and precipitation in Berkeley during January 2020."
-daily_weather <- weather_data |>
-  filter(
-    .data$city == "Berkeley",
-    .data$date >= as.Date("2020-01-01"),
-    .data$date <= as.Date("2020-01-31")
-  )
-
-plot_daily_weather(daily_weather)
-```
+An example of this daily plot appears in the Analysis section below.
 
 ### `plot_monthly_weather()`
 

@@ -176,28 +176,33 @@ berkeley_hangzhou_monthly |>
     5 Berkeley     5 May                   15.4               17.9             5.75
     6 Berkeley     6 Jun                   17.0                2.75            1.5 
 
+### `weather_summary()`
+
+`weather_summary()` provides one overall summary row for each city,
+including the number of observations, average temperature, total
+precipitation, rainy days, and temperature extremes.
+
+``` r
+weather_summary(weather_data)
+```
+
+    # A tibble: 5 × 7
+      city     observations mean_temperature total_precipitation rainy_days
+      <chr>           <int>            <dbl>               <dbl>      <int>
+    1 Berkeley         1461             14.2               2178.        312
+    2 Hangzhou         1461             18.0               6728.        834
+    3 London           1461             11.4               2992.        903
+    4 Sydney           1461             17.4               4946.        887
+    5 Tokyo            1461             16.1               6477.        796
+    # ℹ 2 more variables: maximum_temperature <dbl>, minimum_temperature <dbl>
+
 ### `plot_daily_weather()`
 
 `plot_daily_weather()` creates a daily plot for one city. The x-axis
 shows dates, precipitation is shown with bars, and average temperature
 is shown with a line.
 
-For a single city and a shorter date range, the package also plots daily
-temperature and precipitation together:
-
-``` r
-daily_weather <- weather_data |>
-  filter(
-    .data$city == "Berkeley",
-    .data$date >= as.Date("2020-01-01"),
-    .data$date <= as.Date("2020-01-31")
-  )
-
-plot_daily_weather(daily_weather)
-```
-
-![Daily average temperature and precipitation in Berkeley during January
-2020.](man/figures/README-unnamed-chunk-9-1.png)
+An example of this daily plot appears in the Analysis section below.
 
 ### `plot_monthly_weather()`
 
