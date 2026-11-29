@@ -1,6 +1,6 @@
 ---
 title: Second Opinion
-author: Your Name Here
+author: Raphael
 format:
   html:
     embed-resources: true
@@ -35,13 +35,34 @@ zev <- read_excel(
 ```{r}
 #| label: original-code
 # Your Project 2 code for 2026 so far: the total, the totals by fuel type,
+zev |>
+  filter(`Data Year` == 2026) |>
+  summarize(
+    total_sales_2026 = sum(`Number of Vehicles`, na.rm = TRUE)
+  )
+zev |>
+  filter(`Data Year` == 2026) |>
+  group_by(`FUEL_TYPE`) |>
+  summarize(
+    total_sales = sum(`Number of Vehicles`, na.rm = TRUE)
+  )
 # and the share (or your explanation of why you couldn't compute it).
+zev |>
+  filter(`Data Year` == 2026) |>
+  group_by(`FUEL_TYPE`) |>
+  summarize(
+    total_sales = sum(`Number of Vehicles`, na.rm = TRUE),
+    total_light_duty_sales = 865303, #data not found. source: dashboard
+    zev_share = round(total_sales / total_light_duty_sales *100, 1)
+  )
 ```
 
-[Your answers from Project 2. Label any you redid.]
+the total is 151,525;
+the total sales by fuel type is 132,453 electric, 171 hydrogen, 18,901 PHEV;
+We can't get the total number of light-duty vehicles sold in California in 2026 so far. So I just manually computed instead and in this case, the shares between different fuel type are 15.3% for electric, round to 0% for hydrogen and 2.2% for PHEV.
 
-a. **One row of the County sheet represents, and so how I counted vehicles:** [Your answer here.]
-b. **The share's denominator:** [Your answer here.]
+a. **One row of the County sheet represents, and so how I counted vehicles:** One row represents the number of vehicles of a particular fuel type in a particular county for a particular data year. Therefore, I counted vehicles by filtering to `Data Year == 2026` and summing the `Number of Vehicles` column; I grouped by `FUEL_TYPE` to get the totals for each fuel type.
+b. **The share's denominator:** The denominator should be the total number of all new light-duty vehicles sold in California in 2026 so far, including both zero-emission vehicles and non-zero-emission vehicles. It should not be only the number of ZEVs.
 
 ## Part 2: Hand It Off
 
