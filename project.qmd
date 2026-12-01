@@ -35,53 +35,47 @@ zev <- read_excel(
 ```{r}
 #| label: original-code
 # Your Project 2 code for 2026 so far: the total, the totals by fuel type,
-zev |>
-  filter(`Data Year` == 2026) |>
-  summarize(
-    total_sales_2026 = sum(`Number of Vehicles`, na.rm = TRUE)
-  )
-zev |>
-  filter(`Data Year` == 2026) |>
-  group_by(`FUEL_TYPE`) |>
-  summarize(
-    total_sales = sum(`Number of Vehicles`, na.rm = TRUE)
-  )
+zev_2026 <- zev |>
+  filter(`Data Year` == 2026)
+
+# 2026 contains only Quarters 1 and 2 (the Readme says "Data as of June 30, 2026").
+zev_2026 |>
+  count(Quarter, wt = `Number of Vehicles`, name = "vehicles")
+
+my_total <- zev_2026 |>
+  summarize(total_sales_2026 = sum(`Number of Vehicles`, na.rm = TRUE))
+my_total
+
+my_by_fuel <- zev_2026 |>
+  group_by(FUEL_TYPE) |>
+  summarize(total_sales = sum(`Number of Vehicles`, na.rm = TRUE))
+my_by_fuel
+
 # and the share (or your explanation of why you couldn't compute it).
-zev |>
-  filter(`Data Year` == 2026) |>
-  group_by(`FUEL_TYPE`) |>
-  summarize(
-    total_sales = sum(`Number of Vehicles`, na.rm = TRUE),
-    total_light_duty_sales = 865303, #data not found. source: dashboard
-    zev_share = round(total_sales / total_light_duty_sales *100, 1)
-  )
+# REDONE: In Project 2 I typed 865303 as the denominator. That number is not in
+# the workbook; I back-solved it so that my formula reproduced the dashboard's
+# 17.5%, so the calculation was circular. The County sheet only contains ZEVs
+# (FUEL_TYPE is only Electric, PHEV, or Hydrogen), so it has no denominator.
+distinct(zev, FUEL_TYPE)
 ```
 
-**1.How many new ZEVs were sold in California in 2026 so far, in total and by fuel type?**
-the total is 151,525;
-the total sales by fuel type is 132,453 electric, 171 hydrogen, 18,901 PHEV;
+**1. How many new ZEVs were sold in California in 2026 so far, in total and by fuel type?**
+In 2026 Q1–Q2 (January–June; the data are as of June 30, 2026) there were **151,525** new ZEVs: **132,453** Electric, **18,901** PHEV, and **171** Hydrogen.
 
-**2.What share of all new light-duty vehicles sold in 2026 so far were ZEVs?**
-We can't get the total number of light-duty vehicles sold in California in 2026 so far. So I just added up the sum of those three fuel types numbers which gives 151,525.
-But the total share of ZEVs is not accurate because we don't have the total number of light-duty vehicles sold in California in 2026 so far. So we can't get the accurate share of ZEVs. So I just looked it up online(or on the dashboard, I forgot) and found that
-the amount of all new light-duty vehicles sold in California in 2026 so far is 865,303 (at that time when I was completing the project 2).
-In that case, the shares between different fuel type are 15.3% for electric, 0.0197% for hydrogen and 2.2% for PHEV. So the total share of ZEVs is 17.5197% (15.3% + 0.0197% + 2.2%).
+**2. What share of all new light-duty vehicles sold in 2026 so far were ZEVs? (redone)**
+This share cannot be computed from the workbook. The County sheet contains only ZEVs, so the workbook gives the numerator (151,525) but not the number of all new light-duty vehicles, ZEV and non-ZEV. In Project 2 I wrote 17.5% by typing 865,303 as the denominator. That figure did not come from any data set: I worked it out from the CEC dashboard's 17.5% so that my formula would reproduce the dashboard, which makes the calculation circular. I also summed per-fuel shares that had already been rounded (15.3% + 0.0197% + 2.2%), which gave false precision. My corrected answer: when I did Project 2, the CEC dashboard showed a 17.5% ZEV share for 2026 Q1–Q2. It uses a statewide light-duty denominator that is not in the downloadable workbook. I can report that figure as the CEC's, but I cannot recompute it from these data. (The live dashboard has since been updated through September 30, 2026, so its current "2026 so far" figure covers a longer period.)
 
-a. **One row of the County sheet represents, and so how I counted vehicles:** One row represents the number of vehicles of a particular fuel type in a particular county for a particular data year. Therefore, I counted vehicles by filtering to `Data Year == 2026` and summing the `Number of Vehicles` column; I grouped by `FUEL_TYPE` to get the totals for each fuel type.
+a. **One row of the County sheet represents, and so how I counted vehicles:** One row is an aggregate count, not one vehicle: the `Number of Vehicles` sold for one combination of data year, quarter, county, fuel type, make, and model. (No combination of these six columns repeats.) So I counted vehicles by filtering to `Data Year == 2026` and **summing** `Number of Vehicles` rather than counting rows: there are 5,514 rows for 2026 but 151,525 vehicles. I grouped by `FUEL_TYPE` to get the totals for each fuel type.
 
 b. **The share's denominator:** The denominator should be the total number of all new light-duty vehicles sold in California in 2026 so far, including both zero-emission vehicles and non-zero-emission vehicles. It should not be only the number of ZEVs.
 
 ## Part 2: Hand It Off
 
-- **Model:** copilot agent- default model
-- **Calls approved:** 20
-- **The agent's answer to question 1:** 
-New ZEV sales: 151,525
--   Electric: **132,453**
--   PHEVs: **18,901**
--   Hydrogen: **171**
-- **The agent's answer to question 2:** ZEV share of all new light-duty vehicles: 15.9%
-This is the statewide share reported by the California New Car Dealers Association, based on 864,848 total new-light-vehicle registrations. [Source](https://www.cncda.org/news/california-new-car-dealers-association-releases-q2-2026-auto-outlook/)
+- **Model:** `gpt-6-luna` (GitHub Copilot agent in Positron; every request in `run-1/token-usage-conversation-rows.csv`). In my first attempt I left the model on "Auto", and Auto sent Run 1 and Run 2 to different models. So I redid the runs with the model fixed to `gpt-6-luna`.
+- **Prompt:** the assigned prompt plus the line "use R to analysis". I added that line so the agent's code could be compared with my R code, and I added it to **both** runs, so it is not the difference tested in Part 5.
+- **Calls approved:** 27: 11 `executeCode`, 1 `read`, 1 `bash`, and 14 `web_fetch`. Three of them failed: `read` on the 5.9 MB workbook ("File is too large to read"), one `executeCode` that called `n()` without `dplyr::` ("could not find function"), and the `bash` call, where `rg` was not installed. The `bash` call ran `git status`, which listed files outside `run-1/` (such as `../project.qmd`) but did not open them. No call read my report. (An earlier attempt of this run did read `../project.qmd` and copied a number from it, so I discarded that attempt and reran Run 1. This time I would have rejected any call that read outside the folder.)
+- **The agent's answer to question 1:** "Using R on the **County** sheet for 2026 Q1–Q2 (data through June 30), the workbook reports **151,525 new ZEVs**": Electric **132,453**, PHEV **18,901**, Hydrogen **171**.
+- **The agent's answer to question 2:** "I can't calculate the share of **all** new light-duty vehicles from this workbook: its fuel types contain only ZEVs, with no total new-vehicle denominator. A separate total-sales figure for the same period is needed." It cited [CEC ZEV statistics](https://www.energy.ca.gov/zevstats).
 
 ## Part 3: Follow One Number
 
@@ -89,12 +83,16 @@ a. **The number I followed:** I followed the agent's total 2026 ZEV count, **151
 
 | Step | Tool call (the tool, and the code it ran) | What came back | The claim it supports |
 |------|-------------------------------------------|----------------|-----------------------|
-| 1 | `openpyxl.load_workbook(p, data_only=True)`; loop through the County sheet and add `Number of Vehicles` for rows with `y == 2026` and `q in (1, 2)` | `Counter({'Electric': 132453, 'PHEV': 18901, 'Hydrogen': 171})` | The fuel-type totals are 132,453 Electric, 18,901 PHEV, and 171 Hydrogen. |
-| 2 | `n = 132453 + 18901 + 171` followed by `print(n, d, n / d * 100)` | `151525 864848 17.520419773185576` | The total is 151,525, and this is the tool result that directly shows the number I followed. |
+| 1 | `executeCode` (R): <code>path &lt;- &#39;data/New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx&#39;; county_raw &lt;- readxl::read_excel(path, sheet = &#39;County&#39;, n_max = 12); names(county_raw); county_raw</code> | The seven column names, from `"Data Year"` to `"Number of Vehicles"`, and 12 rows starting with `2008  3 Alameda Electric Tesla Roadster  1` | The County sheet has a count column, so vehicles must be summed rather than rows counted. |
+| 2 | `executeCode` (R): <code>county &lt;- readxl::read_excel(path, sheet=&#39;County&#39;); county &#124;&gt; dplyr::filter(&#96;Data Year&#96; == 2026) &#124;&gt; dplyr::count(Quarter, FUEL_TYPE, wt=&#96;Number of Vehicles&#96;, name=&#39;vehicles&#39;)</code> | Q1: Electric 56856, Hydrogen 90, PHEV 7722; Q2: Electric 75597, Hydrogen 81, PHEV 11179 | 2026 has only Quarters 1 and 2. The six cells add to 151,525, but the total is not printed yet. |
+| 3 | `executeCode` (R): <code>notes &lt;- readxl::read_excel(path, sheet=&#39;Readme&#39;, col_names=FALSE); cat(paste(notes[[1]], collapse=&#39;&#92;n&#39;))</code> | `Data as of June 30, 2026` and the CEC's method for counting a new sale | "2026 so far" means January–June. |
+| 4 | `executeCode` (R): <code>county &#124;&gt; dplyr::filter(&#96;Data Year&#96; == 2026) &#124;&gt; dplyr::summarise(quarters=..., n=dplyr::n(), total=sum(&#96;Number of Vehicles&#96;), fuels=...)</code> (reissued after the same call failed on `n()`) | `quarters 1, 2`, `n 5514`, `total 151525`, `fuels Electric, Hydrogen, PHEV` | **The total first appears here:** 151,525 vehicles in 5,514 rows. |
+| 5 | `executeCode` (R): <code>ytd &lt;- county &#124;&gt; dplyr::filter(&#96;Data Year&#96; == 2026, Quarter %in% 1:2); by_fuel &lt;- ytd &#124;&gt; dplyr::summarise(vehicles = sum(&#96;Number of Vehicles&#96;), .by = FUEL_TYPE) &#124;&gt; dplyr::arrange(FUEL_TYPE); total &lt;- sum(by_fuel$vehicles); ...</code> | `Electric 132453`, `Hydrogen 171`, `PHEV 18901`; `Total: 151,525`; `All new light-duty vehicle sales denominator present: FALSE` | The fuel-type totals add up to the total. The workbook has no denominator. |
+| 6 | Final message | "the workbook reports **151,525 new ZEVs**" | Matches Steps 4 and 5. The agent did not predict it. |
 
-b. **A claim with no tool result behind it:** The final answer's claim that the share was **15.9%** was supported by the web result as the CNCDA-reported share, but it was not supported by the agent's own calculation using the workbook total. The agent's calculation returned 17.5204% using 151,525 / 864,848. Therefore, the final answer did not explain the disagreement between the reported 15.9% and its own computed percentage.
+b. **A claim with no tool result behind it:** I found none. Every number in the final answer appears in a tool result (Steps 4–5), and its note that "current-year counts are preliminary" is backed by the Readme in Step 3 ("For the current year, all quarters are preliminary…"). The closest thing to an unsupported claim is in the source line. The answer cites "[CEC ZEV statistics](https://www.energy.ca.gov/zevstats)" as its source, but that page (fetched by `web_fetch`) now says "**Data as of: September 30, 2026**". So the live dashboard already covers Q3, while the workbook stops at June 30. The agent saw this and did not mention it, even though it means "2026 so far" on the cited page is no longer the period it reported. To check the rest, I matched each number in the final message to its tool output in `conversation-export.json` (the table above) and reran the agent's R pipeline myself (Part 4).
 
-c. **The share:** The numerator was **151,525**, obtained by adding the workbook fuel-type totals: 132,453 Electric + 18,901 PHEV + 171 Hydrogen. The denominator was **864,848**, obtained from the CNCDA web source as the total number of new light vehicles registered in California from January through June 2026. The agent's calculation gave `151525 / 864848 = 17.5204%`, while its final answer reported the CNCDA's separately reported **15.9%**. These percentages use different ZEV numerators, so the agent should have clearly distinguished the two definitions.
+c. **The share:** The agent did not report a share. It declined, saying the workbook's fuel types "contain only ZEVs, with no total new-vehicle denominator." It checked this in code (`any(grepl('non|gas|diesel|total', county$FUEL_TYPE))` returned `FALSE`). It then made 14 `web_fetch` calls to CEC pages, Google, the CEC Tableau dashboard, and Veloz, looking for a denominator. None returned a usable all-vehicle total for January–June 2026: the Tableau dashboard is rendered by JavaScript, and Google returned an empty page. **The data it needed** was a statewide count of all new light-duty vehicles (ZEV and non-ZEV) sold in California in Q1–Q2 2026, measured the same way as the CEC's DMV-based ZEV counts. **I agree with declining:** the workbook gives only the numerator, and reporting a share from a denominator with a different definition or period would be misleading.
 
 ## Part 4: Check Its Work
 
@@ -103,30 +101,36 @@ a. **Testing the agent's code on a few rows I can add up by hand:**
 ```{r}
 #| label: test-agent-code
 #| error: true
-# The agent used filter(Data Year == 2026) and count() with
-# Number of Vehicles as the weight. I wrap that pipeline in a function.
+# The agent's final pipeline (Step 5 above): keep 2026 Q1-Q2, sum
+# Number of Vehicles by FUEL_TYPE with .by, arrange by FUEL_TYPE.
+# I wrap that pipeline in a function.
 agent_fuel_totals <- function(data) {
-  data |>
-    filter(`Data Year` == 2026) |>
-    count(
-      FUEL_TYPE,
-      wt = `Number of Vehicles`,
-      sort = TRUE
-    ) |>
-    rename(total_sales = n)
+  ytd <- data |>
+    filter(`Data Year` == 2026, Quarter %in% 1:2)
+  ytd |>
+    summarise(vehicles = sum(`Number of Vehicles`), .by = FUEL_TYPE) |>
+    arrange(FUEL_TYPE)
 }
 
-# I can calculate these values by hand:
-# PHEV = 4 + 7 = 11, Electric = 5, and Hydrogen = 2.
+# Four rows with the County sheet's column names. The test checks that the
+# pipeline (1) sums Number of Vehicles instead of counting rows, (2) keeps
+# only 2026, and (3) keeps each fuel type separate.
+# By hand, for 2026: Hydrogen = 2 (1 row), PHEV = 4 + 7 = 11 (2 rows).
+# The 2025 Electric row (100 vehicles) must be dropped, so Electric is absent.
 test_data <- tibble(
   `Data Year` = c(2026, 2026, 2026, 2025),
-  FUEL_TYPE = c("PHEV", "PHEV", "Electric", "Electric"),
-  `Number of Vehicles` = c(4, 7, 5, 100)
+  Quarter = c(1, 2, 1, 4),
+  COUNTY = c("Alameda", "Alameda", "Fresno", "Alameda"),
+  FUEL_TYPE = c("PHEV", "PHEV", "Hydrogen", "Electric"),
+  MAKE = c("Toyota", "Toyota", "Toyota", "Tesla"),
+  MODEL = c("RAV4 Prime", "RAV4 Prime", "Mirai", "Model Y"),
+  `Number of Vehicles` = c(4, 7, 2, 100)
 )
 
+# arrange(FUEL_TYPE) sorts alphabetically, so Hydrogen comes first.
 expected_totals <- tibble(
-  FUEL_TYPE = c("PHEV", "Electric"),
-  total_sales = c(11, 5)
+  FUEL_TYPE = c("Hydrogen", "PHEV"),
+  vehicles = c(2, 11)
 )
 
 expect_equal(
@@ -141,139 +145,193 @@ agent_fuel_totals(test_data)
 #| label: agent-code-rerun
 # b. The agent's code, with its paths changed to start at run-1/data/
 #    (or its pipelines started from zev).
-agent_y26 <- zev |>
-  filter(`Data Year` == 2026)
+county <- zev
 
-# 1. Total ZEV sales
-agent_total <- agent_y26 |>
-  summarize(
-    total_sales = sum(`Number of Vehicles`, na.rm = TRUE)
-  )
+county |>
+  filter(`Data Year` == 2026) |>
+  count(Quarter, FUEL_TYPE, wt = `Number of Vehicles`, name = "vehicles") |>
+  arrange(Quarter, FUEL_TYPE)
 
-# 2. Sales by fuel type
-agent_by_fuel <- agent_y26 |>
-  count(
-    FUEL_TYPE,
-    wt = `Number of Vehicles`,
-    sort = TRUE
-  ) |>
-  rename(total_sales = n)
+ytd <- county |> filter(`Data Year` == 2026, Quarter %in% 1:2)
+by_fuel <- ytd |>
+  summarise(vehicles = sum(`Number of Vehicles`), .by = FUEL_TYPE) |>
+  arrange(FUEL_TYPE)
+total <- sum(by_fuel$vehicles)
 
-# 3. ZEV share
-agent_share <- agent_total |>
-  mutate(
-    total_light_duty_sales = 864848,
-    zev_share = total_sales / total_light_duty_sales * 100
-  )
-
-agent_total
-agent_by_fuel
-agent_share
+by_fuel
+total
+# The agent's check for a denominator in the County sheet:
+any(grepl("non|gas|diesel|total", county$FUEL_TYPE, ignore.case = TRUE))
 ```
 
-b.
-| Quantity | My answer | Agent code rerun | Agent reported |
-|----------|----------:|-----------------:|---------------:|
-| Total ZEV sales | 151525 | 151525 | 151525 |
-| Electric | 132453 | 132453 | 132453 |
-| PHEV | 18901 | 18901 | 18901 |
-| Hydrogen | 171 | 171 | 171 |
-| ZEV share | 17.52% | 17.52% | 15.9% |
-The total and all three fuel-type totals agree across my answer, the rerun, and the agent's reported answer. 
-However, the share differs. The agent used the workbook to calculate the ZEV numerator, but it searched online for the denominator because the workbook did not contain total light-duty vehicle sales. It then reported the website's 15.9% share even though its own calculation using the workbook numerator and the online denominator of 864,848 gives 17.52%，while the agent reported 15.9% from the CNCDA source（137,430 / 864,848 ≈ 15.9%）.Therefore, the agent mixed two different data sources and definitions.
+The test passes: on rows I can add up by hand, the agent's pipeline sums `Number of Vehicles` correctly, drops other years, and keeps each fuel type separate.
 
-The agent should have reported the share calculated from the local workbook numerator and the denominator it found online. Instead, it reported the website's 15.9% figure, even though its own calculation using the local numerator gave 17.52%. This mixes two different numerators and definitions.
+b. **Comparing the three answers:**
+
+| Quantity | My answer (Part 1) | Agent code rerun | Agent reported |
+|----------|-------------------:|-----------------:|---------------:|
+| Total ZEV sales | 151,525 | 151,525 | 151,525 |
+| Electric | 132,453 | 132,453 | 132,453 |
+| PHEV | 18,901 | 18,901 | 18,901 |
+| Hydrogen | 171 | 171 | 171 |
+| ZEV share | not computable from the workbook (CEC dashboard showed 17.5% for Q1–Q2) | none (no denominator; check returns `FALSE`) | declined: "can't calculate the share … from this workbook" |
+
+All three answers agree on the total and all three fuel types, so the agent's counting is correct. They also agree that the share cannot be computed from the workbook. There is no disagreement to explain. The only difference is that I can cite the figure the CEC dashboard showed in Project 2 (17.5%, for data through June 30), while the agent could not retrieve it because the dashboard is a JavaScript Tableau page and now shows data through September 30.
+
 ## Part 5: Change One Thing
 
-**What I changed:** The prompt- added a request at the end -"First establish what one row of the data represents, and show how you checked."
+**What I changed:** The prompt. I added a line at the end: "First establish what one row of the data represents, and show how you checked." Both runs used `gpt-6-luna` and both prompts included "use R to analysis", so the prompt line is the only difference.
 
 | Run | Model | What changed | Total right? | All three fuel types right? | Share | Tool calls | Tokens in | Tokens out |
 |-----|-------|--------------|--------------|-----------------------------|-------|------------|-----------|------------|
-| 1   | copilot agent- default model | (none) | Yes | Yes | 15.9% | 20 | 98406 | 6400 |
-| 2   | copilot agent- default model | Added a request to establish what one row represents and show how it was checked. | Yes | Yes | declined | 7 | 21 | 4692 |
+| 1   | `gpt-6-luna` | (none) | Yes | Yes | declined | 27 | 66 | 5333 |
+| 2   | `gpt-6-luna` | Added "First establish what one row of the data represents, and show how you checked." | Yes | Yes | declined | 17 | 27 | 5662 |
 
-The only change was adding a request for the agent to establish what one row represents and show how it checked. Both runs gave the same correct total of 151,525 ZEVs and the same correct fuel-type totals: 132,453 Electric, 18,901 PHEV, and 171 Hydrogen. Run 1 reported a 15.9% share from an external source, while Run 2 declined to calculate the share from the workbook alone and correctly explained that the workbook does not contain the denominator for all new light-duty vehicles. This suggests that the additional instruction made the agent more careful about the meaning of a row and the limits of the data. However, I only observed one run of each version, so I can be confident about this comparison but cannot conclude that the change would always produce the same behavior.
+Tokens are the input and output totals in each run's token-usage file. "Tokens in" is tiny because almost all input came from the prompt cache: Run 1 had 756,328 cache-read and 52,247 cache-write tokens over 22 model requests, and Run 2 had 149,594 and 16,828 over 9 requests. Tool calls are counted from each export: Run 1 had 11 `executeCode`, 14 `web_fetch`, 1 `read`, and 1 `bash`; Run 2 had 5 `executeCode` and 12 `web_fetch`.
+
+Both runs got the total (151,525) and all three fuel types right. Both looked online for a denominator, failed, and declined to give a share rather than invent one. So on the questions themselves, the added line changed nothing. It did change how the answer was justified. Run 2 tested the row grain directly: it showed 0 duplicate combinations of year, quarter, county, fuel type, make, and model across all 77,898 rows, plus no missing cells. Its answer opened by explaining that a row is an aggregate count, not a vehicle. Run 1 never stated what a row is. It summed `Number of Vehicles` correctly, and its output shows 5,514 rows holding 151,525 vehicles, but it did not check that rows are unique. Run 2 also used fewer tool calls (17 vs. 27) and about a fifth as much cached context, but similar output tokens. With one run of each, I cannot tell whether these differences come from the prompt or from ordinary run-to-run variation: in fact, a fresh Run 1 attempt earlier behaved differently, making 8 calls and no web searches. What I can say is that the line did what it asked for (an explicit, checked statement of the row grain) without hurting accuracy. Pooled class runs would show whether that holds in general.
 
 ## Part 6: Clean It Together
+
+**How the session went.** I ran the prompt in Cleaning mode in `run-3/`. The agent asked me no questions. It profiled the file in 8 `executeCode` calls and then wrote `ca_2024_us_house_votes_by_district.csv` (moved to `run-3/data/clean/`). Every cleaning decision below was therefore made by the agent alone, and I never confirmed any of them, even though Cleaning mode is meant to check decisions with the analyst. My Project 4 clean data (`project-4/g24-clean.csv`) is the raw SR-precinct file with identifier columns stored as text. In Project 4 I left the vote columns as they were and handled `***` and district 0 only when I added votes up by district.
 
 ```{r}
 #| label: compare-cleanings
 #| message: false
-library(dplyr)
-library(readxl)
-
-my_clean <- read.csv("project-4/g24-clean.csv", check.names = FALSE)
-agent_clean <- read.csv(
-  "run-3/data/ca_2024_us_house_votes_by_district.csv"
+my_clean <- read_csv(
+  "project-4/g24-clean.csv",
+  col_types = cols(.default = col_character())
 )
-
-# Reproduce the agent's district-level candidate totals from my precinct data.
+agent_clean <- read_csv(
+  "run-3/data/clean/ca_2024_us_house_votes_by_district.csv",
+  show_col_types = FALSE
+)
 vote_cols <- grep("^CNG", names(my_clean), value = TRUE)
-my_clean[vote_cols] <- lapply(
-  my_clean[vote_cols],
-  function(x) as.numeric(as.character(x))
+
+# Size and shape of the two cleanings.
+tibble(
+  cleaning = c("Mine (Project 4)", "Agent (run 3)"),
+  rows = c(nrow(my_clean), nrow(agent_clean)),
+  columns = c(ncol(my_clean), ncol(agent_clean))
 )
 
+# Rows each decision touches.
+suppressed_rows <- my_clean |>
+  filter(if_any(all_of(vote_cols), \(x) x == "***"))
+district_0 <- my_clean |>
+  filter(CDDIST == "0")
+tibble(
+  decision = c("*** in House columns", "CDDIST = 0"),
+  precinct_rows = c(nrow(suppressed_rows), nrow(district_0)),
+  house_votes_in_rows = c(NA, sum(as.numeric(unlist(district_0[vote_cols])))),
+  TOTVOTE_in_rows = c(
+    sum(as.numeric(suppressed_rows$TOTVOTE)),
+    sum(as.numeric(district_0$TOTVOTE))
+  )
+)
+
+# My district totals, aggregated the way my Project 4 analysis did it:
+# *** becomes NA and is dropped from the sum; only districts 1-52.
 my_totals <- my_clean |>
-  filter(CDDIST >= 1, CDDIST <= 52) |>
-  group_by(congressional_district = CDDIST) |>
-  summarize(across(all_of(vote_cols), ~ sum(.x, na.rm = TRUE)), .groups = "drop") |>
-  tidyr::pivot_longer(
-    cols = all_of(vote_cols),
-    names_to = "candidate_code",
-    values_to = "my_votes"
-  ) |>
+  filter(CDDIST != "0") |>
+  mutate(CDDIST = as.integer(CDDIST)) |>
+  pivot_longer(all_of(vote_cols), names_to = "candidate_code", values_to = "votes") |>
+  mutate(votes = suppressWarnings(as.numeric(votes))) |>
+  group_by(congressional_district = CDDIST, candidate_code) |>
+  summarize(my_votes = sum(votes, na.rm = TRUE), .groups = "drop") |>
   filter(my_votes > 0)
 
-comparison <- agent_clean |>
-  select(congressional_district, candidate_code, reported_votes,
-         suppressed_precincts) |>
+cleaning_comparison <- agent_clean |>
   full_join(my_totals, by = c("congressional_district", "candidate_code")) |>
   mutate(difference = reported_votes - my_votes)
 
-comparison
-cat("Rows compared:", nrow(comparison), "\n")
-cat("Different vote totals:", sum(comparison$difference != 0, na.rm = TRUE), "\n")
-cat("Maximum absolute difference:", max(abs(comparison$difference), na.rm = TRUE), "\n")
-
-# Compare both cleanings with the official district totals.
-official_raw <- read_excel(
-  "project-4/g24-results-by-district.xlsx",
-  col_names = FALSE
+tibble(
+  district_candidate_rows = nrow(cleaning_comparison),
+  rows_only_in_one = sum(is.na(cleaning_comparison$difference)),
+  rows_that_differ = sum(cleaning_comparison$difference != 0, na.rm = TRUE)
 )
-official_rows <- which(official_raw[[1]] == "District Totals")
-official <- tibble(
-  congressional_district = seq_along(official_rows),
-  official_dem = as.numeric(official_raw[[2]][official_rows]),
-  official_rep = as.numeric(official_raw[[3]][official_rows])
-)
-
-district_check <- official |>
-  left_join(
-    my_clean |>
-      filter(CDDIST >= 1, CDDIST <= 52) |>
-      group_by(congressional_district = CDDIST) |>
-      summarize(
-        my_dem = sum(CNGDEM01, na.rm = TRUE),
-        my_rep = sum(CNGREP01, na.rm = TRUE),
-        .groups = "drop"
-      ),
-    by = "congressional_district"
-  ) |>
-  mutate(
-    dem_difference = my_dem - official_dem,
-    rep_difference = my_rep - official_rep
-  )
-
-district_check
 ```
 
-The agent and I made the same vote-total decision for the 104 district-candidate rows: the comparison above shows zero different totals and a maximum absolute difference of zero. The main difference is that the agent retained a `suppressed_precincts` column and explicitly documented that 1,974 precinct rows containing `***` were excluded from the sums rather than treated as zero. My clean data does not retain that additional audit column, although its aggregated vote totals agree with the agent's output.
+```{r}
+#| label: check-official
+# Official district totals: each district block has the party labels on its
+# 4th row and the votes on its "District Totals" row. Candidate order varies,
+# and some districts have two candidates of the same party, so match by party
+# and never assume column 2 = DEM, column 3 = REP.
+official_raw <- read_excel(
+  "project-4/g24-results-by-district.xlsx",
+  col_names = c("a", "b", "c")
+)
+block_starts <- which(str_detect(coalesce(official_raw$a, ""), "Congressional District$"))
 
-The district comparison above checks both cleanings against the official district totals. Any nonzero differences are expected where the official totals include suppressed or otherwise masked precinct returns, while the agent's output sums only numeric reported votes. The table provides the district-by-district evidence for the size and direction of those differences.
+official <- map(seq_along(block_starts), function(i) {
+  end <- if (i < length(block_starts)) block_starts[i + 1] - 1 else nrow(official_raw)
+  block <- official_raw[block_starts[i]:end, ]
+  totals <- filter(block, a == "District Totals")
+  tibble(
+    congressional_district = as.integer(str_extract(block$a[1], "^[0-9]+")),
+    party = str_trim(c(block$b[4], block$c[4])),
+    official_votes = as.numeric(c(totals$b, totals$c))
+  )
+}) |>
+  list_rbind() |>
+  group_by(congressional_district, party) |>
+  summarize(official_votes = sum(official_votes), .groups = "drop")
+
+# The data's IND slot is the official "NPP" candidate.
+cleaned_party <- cleaning_comparison |>
+  mutate(party = if_else(party == "IND", "NPP", party)) |>
+  group_by(congressional_district, party) |>
+  summarize(
+    my_votes = sum(my_votes),
+    agent_votes = sum(reported_votes),
+    suppressed_precincts = first(suppressed_precincts),
+    .groups = "drop"
+  )
+
+district_check <- official |>
+  left_join(cleaned_party, by = c("congressional_district", "party")) |>
+  group_by(congressional_district) |>
+  summarize(
+    official = sum(official_votes),
+    mine = sum(my_votes),
+    agent = sum(agent_votes),
+    suppressed_precincts = first(suppressed_precincts),
+    .groups = "drop"
+  ) |>
+  mutate(my_difference = mine - official, agent_difference = agent - official)
+
+district_check |>
+  summarize(
+    districts = n(),
+    exact_mine = sum(my_difference == 0),
+    exact_agent = sum(agent_difference == 0),
+    total_official = sum(official),
+    total_difference = sum(agent_difference),
+    largest_shortfall = min(agent_difference),
+    cor_with_suppressed = cor(agent_difference, suppressed_precincts)
+  )
+
+district_check |>
+  arrange(agent_difference) |>
+  select(congressional_district, official, mine, agent, agent_difference, suppressed_precincts)
+```
+
+**Decisions that differed.**
+
+| Decision | What I did (Project 4) | What the agent did | Rows affected | Effect | Evidence |
+|---|---|---|---|---|---|
+| Unit of the clean data | Kept one row per SR precinct, all 76 columns and every contest | One row per district × candidate slot (6 columns), House only | All 25,245 precinct rows collapsed to 104 rows | The agent's file answers only the House question. My file can still be used for other contests and for the AB 604 rerun | Size table above |
+| Suppressed votes (`***`) | Left `***` as text in the clean file; when summing, `parse_number()` turned it into NA and `na.rm = TRUE` dropped it | Turned `***` into NA, summed the remaining votes, and added a `suppressed_precincts` count for each district | 1,974 precinct rows (7,189 ballots cast, `TOTVOTE`) | No difference between us: both treat suppressed votes as missing, so both sets of totals agree. The agent's version is easier to audit because it records how much was dropped | `***` count above; 104 of 104 rows agree |
+| District 0 record | Kept it in the clean file; dropped it when summing because district 0 has no House contest | Dropped it during cleaning ("non-congressional placeholder") | 1 row (Orange County, SRPREC 99999), 423 House votes | Same totals. But this row holds real Orange County votes, which the official totals for CD 45–47 include. Both cleanings lose them | CD 45, 46, 47 have zero suppressed precincts but are short by 55, 77, and 69 votes |
+| Candidates with zero votes / names | Joined `g24-candidates-by-district.csv` to get names, using only slots with a candidate | Kept party and slot codes only and dropped slots whose total was 0. No names, and the IND slot is not labeled NPP | Slot rows only | Same totals, but the agent's file cannot be joined to the official results by name | Candidate file; official party labels |
+
+**Check against the official totals.** The two cleanings agree on all 104 district-candidate totals, so they pass or fail the official check together. Only **1 of 52** districts (CD 37) matches the official `District Totals` exactly. Every other district comes up short. Overall, the cleaned totals are **7,295 votes** below the official 15,111,243 (0.05%), and the largest shortfall is 815 votes in CD 13. Two decisions we both made explain the gap. (1) Suppressed precincts: the shortfall tracks the number of `***` precincts in each district (correlation about −0.97), and the suppressed precincts held 7,189 ballots. (2) The district-0 record: its 423 votes belong to Orange County districts, which explains why CD 45–47 are short even though they have no suppressed precincts. Neither cleaning recovers these votes, because the Statewide Database file does not contain them. The agent's `suppressed_precincts` column makes the limitation visible, but its final message ("104 candidate-slot vote totals") did not say that the totals fall short of the official count.
 
 ## Part 7: Your Verdict
 
-I would publish the ZEV totals only after clearly defining the data period and unit of observation: 151,525 vehicles in total, consisting of 132,453 Electric vehicles, 18,901 PHEVs, and 171 Hydrogen vehicles. I would not publish a ZEV share calculated by mixing the workbook numerator with an externally reported percentage. The workbook does not contain the denominator for all new light-duty vehicles, so that denominator must come from a matching external source and period, with the different definitions explained.
+**What I would publish.** "From January through June 2026, the CEC counts 151,525 new ZEVs sold in California: 132,453 battery-electric, 18,901 plug-in hybrid, and 171 hydrogen fuel-cell (preliminary data as of June 30, 2026)." For the share, I would not publish a number I computed. The workbook has no denominator, and my Project 2 denominator was back-solved from the dashboard. I would write: "For January–June 2026, the CEC's ZEV dashboard put the ZEV share at 17.5% (a figure that cannot be recomputed from the published County data)." I would state the period, because the dashboard now covers data through September 30. I would cite the dashboard directly, not the agent. Checking the agent's work is what exposed my own Project 2 mistake.
 
-I would use an agent as a useful checking and cleaning partner, but not accept its answer without inspecting the trace, rerunning the code, testing it on data with a known answer, and checking its data decisions against an official source. In Part 6, the agent's handling of suppressed values was transparent and its district totals matched my clean data, but the `suppressed_precincts` audit column was important evidence that should be retained. An agent can accelerate analysis, but the analyst remains responsible for definitions, denominators, missing values, and the final claims.
+**Would I trust this agent?** For Project 2-style counting, yes, but only after checking: both runs and my own code all agreed on every count, and the agent's pipeline passed a hand-checked test. For anything that needs information outside the file (the share), no. In the final runs, both correctly said the workbook has no denominator. Both searched the web (14 and 12 `web_fetch` calls), failed, and declined. That is the right behavior, but it is not reliable behavior. In discarded attempts, an Auto-routed model reported a dealer-association share of 15.9% as if it described the CEC counts (it used a different ZEV count), and another attempt copied "17.5%" from my own report after reading a file outside its folder. Across attempts, the same question got three different share answers. For cleaning, partly: the agent made sensible, documented choices (`***` as missing, a suppression count) and reproduced my totals exactly. But it asked me nothing, discarded every non-House column and a district-0 row holding 423 real votes, and never said that its totals fall short of the official count in 51 of 52 districts. A cleaning I cannot interrogate is one I have to redo myself.
+
+**Advice to a learner.** (1) Answer the question yourself first, so you have something to compare against. (2) Read the trace, not the summary: match every number in the final answer to a tool result, and treat a number with no tool result behind it as a guess. (3) Test the agent's code on a few rows whose answer you know. (4) Check every ratio's numerator and denominator: same source, same period, same definition. (5) Check cleaned data against an outside source such as official totals, and ask why any differences remain. (6) Pin the model and record it. "Auto" can pick a different model each run, so a comparison is only fair when the model is fixed. (7) Keep the agent inside the folder it should see, and reject any tool call that reads files outside it. In one discarded attempt, the agent read my own report and repeated my answer as if it were a checked fact.

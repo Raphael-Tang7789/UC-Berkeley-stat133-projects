@@ -1,75 +1,20 @@
-library(dplyr)
-print(names(county))
-print(glimpse(county))
-print(county %>% filter(grepl('2026', as.character(across(everything())), perl=TRUE)))
+installed.packages()[, 'Package'][installed.packages()[, 'Package'] %in% c('readxl', 'dplyr', 'tidyr', 'janitor', 'openxlsx')]
+path <- 'data/New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx'; readxl::excel_sheets(path)
+path <- 'data/New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx'; county_raw <- readxl::read_excel(path, sheet = 'County', n_max = 12); names(county_raw); county_raw
+path <- 'data/New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx'; county <- readxl::read_excel(path, sheet='County'); county |> dplyr::filter(`Data Year` == 2026) |> dplyr::count(Quarter, FUEL_TYPE, wt=`Number of Vehicles`, name='vehicles') |> dplyr::arrange(Quarter, FUEL_TYPE)
+path <- 'data/New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx'; readxl::read_excel(path, sheet='Readme')
+notes <- readxl::read_excel(path, sheet='Readme', col_names=FALSE); cat(paste(notes[[1]], collapse='\n'))
+county |> dplyr::filter(`Data Year` == 2026) |> dplyr::summarise(quarters=paste(sort(unique(Quarter)), collapse=', '), n=n(), total=sum(`Number of Vehicles`), fuels=paste(sort(unique(FUEL_TYPE)), collapse=', '))
+county |> dplyr::filter(`Data Year` == 2026) |> dplyr::summarise(quarters=paste(sort(unique(Quarter)), collapse=', '), n=dplyr::n(), total=sum(`Number of Vehicles`), fuels=paste(sort(unique(FUEL_TYPE)), collapse=', '))
+sort(unique(county$FUEL_TYPE)); county |> dplyr::count(`Data Year`, FUEL_TYPE) |> dplyr::filter(`Data Year` == 2026)
+ytd <- county |> dplyr::filter(`Data Year` == 2026, Quarter %in% 1:2); by_fuel <- ytd |> dplyr::summarise(vehicles = sum(`Number of Vehicles`), .by = FUEL_TYPE) |> dplyr::arrange(FUEL_TYPE); total <- sum(by_fuel$vehicles); print(by_fuel); cat('Total:', format(total, big.mark=','), '\n'); cat('Included quarters:', paste(sort(unique(ytd$Quarter)), collapse=', '), '\n'); cat('Fuel categories:', paste(sort(unique(county$FUEL_TYPE)), collapse=', '), '\n'); cat('All new light-duty vehicle sales denominator present:', any(grepl('non|gas|diesel|total', county$FUEL_TYPE, ignore.case=TRUE)), '\n')
 
-library(readxl)
-print(excel_sheets(path))
-y26 <- county %>% filter(`Data Year` == 2026)
-print(y26 %>% summarise(total=sum(`Number of Vehicles`, na.rm=TRUE), rows=n()))
-print(y26 %>% count(FUEL_TYPE, wt=`Number of Vehicles`, sort=TRUE) %>% rename(sold=n))
-print(county %>% filter(`Data Year` == 2026) %>% summarise(quarters=paste(sort(unique(Quarter)), collapse=', ')))
-print(county %>% filter(`Data Year` == 2026) %>% summarise(quarters=paste(sort(unique(Quarter)), collapse=', ')))
+#Using R on the **County** sheet for 2026 Q1–Q2 (data through June 30), the workbook reports **151,525 new ZEVs**:
+#| Fuel type | Vehicles |
+#| --- | --- |
+#| Electric | 132,453 |
+#| PHEV | 18,901 |
+#| Hydrogen | 171 |
+#| Total | 151,525 |
 
-library(readxl)
-for (s in excel_sheets(path)) {
-  cat('\n---',s,'---\n')
-  x <- read_excel(path, sheet=s)
-  print(names(x)); print(dim(x)); print(head(x,10))
-}
-r <- readxl::read_excel(path, sheet='Readme')
-print(r, n=Inf)
-r <- readxl::read_excel(path, sheet='Readme', col_names=FALSE)
-for (i in seq_len(nrow(r))) cat(sprintf('%02d %s\n', i, r[i,1]))
-
-# #Ran in Python 3.14.7 (System)
-# import openpyxl
-# p=r'd:/Course/2026-2027-1/STAT133/Project/proj6/Project6-raphae1keepsthefire/run-1/data/New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx'
-# wb=openpyxl.load_workbook(p,data_only=False)
-# print(wb.sheetnames)
-# for ws in wb.worksheets:
-#  print(ws.title, ws.max_row, ws.max_column)
-#  for row in ws.iter_rows(min_row=1,max_row=min(ws.max_row,15),values_only=True): print(row)
-#
-# import openpyxl, collections
-# p=r'd:/Course/2026-2027-1/STAT133/Project/proj6/Project6-raphae1keepsthefire/run-1/data/New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx'
-# wb=openpyxl.load_workbook(p,data_only=True)
-# ws=wb['County']
-# counts=collections.Counter()
-# for r in ws.iter_rows(min_row=2,values_only=True):
-#  y,q,c,f,m,mod,n=r
-#  if y==2026 and q in (1,2): counts[f]+=n
-# print(counts)
-# ws=wb['ZIP']
-# counts2=collections.Counter()
-# for r in ws.iter_rows(min_row=2,values_only=True):
-#  y,q,z,f,n=r
-#  if y==2026 and q in (1,2): counts2[f]+=n
-# print(counts2)
-# print(wb.properties)
-#
-# import openpyxl, collections
-# p=r'd:/Course/2026-2027-1/STAT133/Project/proj6/Project6-raphae1keepsthefire/run-1/data/New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx'
-# wb=openpyxl.load_workbook(p,data_only=True)
-# ws=wb['County']
-# counts=collections.Counter()
-# for r in ws.iter_rows(min_row=2,values_only=True):
-#  y,q,c,f,m,mod,n=r
-#  if y==2026 and q in (1,2): counts[f]+=n
-# print(counts)
-# ws=wb['ZIP']
-# counts2=collections.Counter()
-# for r in ws.iter_rows(min_row=2,values_only=True):
-#  y,q,z,f,n=r
-#  if y==2026 and q in (1,2): counts2[f]+=n
-# print(counts2)
-# print(wb.properties)
-
-##The agent first used R to inspect and summarize the data,
-#  then used Python to inspect the workbook and independently 
-# verify the fuel-type totals. 
-# The Python check was useful as a cross-check, 
-# but it was partly redundant because the R pipeline had already 
-# produced the same totals. 
-# It also made the trace less efficient 
-# and resulted in a mixed-language script.
+# i can’t calculate the share of **all** new light-duty vehicles from this workbook: its fuel types contain only ZEVs, with no total new-vehicle denominator. A separate total-sales figure for the same period is needed. The workbook notes that current-year counts are preliminary. Source: [CEC ZEV statistics](https://www.energy.ca.gov/zevstats).
