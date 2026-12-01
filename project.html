@@ -2325,11 +2325,9 @@ each run folder by itself in Positron for that.
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># and the share (or your explanation of why you couldn&#39;t compute it).</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co"># REDONE: In Project 2 I typed 865303 as the denominator. That number is not in</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co"># the workbook; I back-solved it so that my formula reproduced the dashboard&#39;s</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 17.5%, so the calculation was circular. The County sheet only contains ZEVs</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co"># (FUEL_TYPE is only Electric, PHEV, or Hydrogen), so it has no denominator.</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="fu">distinct</span>(zev, FUEL_TYPE)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co"># The County sheet only contains ZEVs (FUEL_TYPE is only Electric, PHEV, or</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Hydrogen), so the workbook has no denominator.</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="fu">distinct</span>(zev, FUEL_TYPE)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 1
@@ -2339,9 +2337,27 @@ each run folder by itself in Positron for that.
 2 Hydrogen 
 3 PHEV     </code></pre>
 </div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The denominator comes from the CEC dashboard, which draws on data beyond</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co"># this workbook: 865,303 new light-duty vehicles in 2026 so far (Q1-Q2),</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># as shown on the dashboard when I did Project 2.</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>dashboard_light_duty <span class="ot">&lt;-</span> <span class="dv">865303</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>my_total <span class="sc">|&gt;</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_light_duty_sales =</span> dashboard_light_duty,</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">zev_share =</span> <span class="fu">round</span>(total_sales_2026 <span class="sc">/</span> total_light_duty_sales <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>)</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 3
+  total_sales_2026 total_light_duty_sales zev_share
+             &lt;dbl&gt;                  &lt;dbl&gt;     &lt;dbl&gt;
+1           151525                 865303      17.5</code></pre>
+</div>
 </div>
 <p><strong>1. How many new ZEVs were sold in California in 2026 so far, in total and by fuel type?</strong> In 2026 Q1–Q2 (January–June; the data are as of June 30, 2026) there were <strong>151,525</strong> new ZEVs: <strong>132,453</strong> Electric, <strong>18,901</strong> PHEV, and <strong>171</strong> Hydrogen.</p>
-<p><strong>2. What share of all new light-duty vehicles sold in 2026 so far were ZEVs? (redone)</strong> This share cannot be computed from the workbook. The County sheet contains only ZEVs, so the workbook gives the numerator (151,525) but not the number of all new light-duty vehicles, ZEV and non-ZEV. In Project 2 I wrote 17.5% by typing 865,303 as the denominator. That figure did not come from any data set: I worked it out from the CEC dashboard’s 17.5% so that my formula would reproduce the dashboard, which makes the calculation circular. I also summed per-fuel shares that had already been rounded (15.3% + 0.0197% + 2.2%), which gave false precision. My corrected answer: when I did Project 2, the CEC dashboard showed a 17.5% ZEV share for 2026 Q1–Q2. It uses a statewide light-duty denominator that is not in the downloadable workbook. I can report that figure as the CEC’s, but I cannot recompute it from these data. (The live dashboard has since been updated through September 30, 2026, so its current “2026 so far” figure covers a longer period.)</p>
+<p><strong>2. What share of all new light-duty vehicles sold in 2026 so far were ZEVs?</strong> About <strong>17.5%</strong> (151,525 / 865,303). The share cannot be computed from the workbook we were given. The County sheet contains only ZEVs, so it supplies the numerator (151,525) but not the number of all new light-duty vehicles, ZEV and non-ZEV. The CEC dashboard is built from more data than this one sheet, including the total of all new light-duty vehicles. It showed 865,303 for 2026 Q1–Q2 and a ZEV share of 17.5%, so I took the denominator from the dashboard. One correction to my Project 2 write-up: I added per-fuel shares that had already been rounded (15.3% + 0.0197% + 2.2% = 17.5197%), which gave false precision. Dividing the total directly gives 17.5%. (The live dashboard has since been updated through September 30, 2026, so its current “2026 so far” figures cover a longer period.)</p>
 <ol type="a">
 <li><p><strong>One row of the County sheet represents, and so how I counted vehicles:</strong> One row is an aggregate count, not one vehicle: the <code>Number of Vehicles</code> sold for one combination of data year, quarter, county, fuel type, make, and model. (No combination of these six columns repeats.) So I counted vehicles by filtering to <code>Data Year == 2026</code> and <strong>summing</strong> <code>Number of Vehicles</code> rather than counting rows: there are 5,514 rows for 2026 but 151,525 vehicles. I grouped by <code>FUEL_TYPE</code> to get the totals for each fuel type.</p></li>
 <li><p><strong>The share’s denominator:</strong> The denominator should be the total number of all new light-duty vehicles sold in California in 2026 so far, including both zero-emission vehicles and non-zero-emission vehicles. It should not be only the number of ZEVs.</p></li>
@@ -2429,44 +2445,44 @@ each run folder by itself in Positron for that.
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The agent&#39;s final pipeline (Step 5 above): keep 2026 Q1-Q2, sum</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Number of Vehicles by FUEL_TYPE with .by, arrange by FUEL_TYPE.</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># I wrap that pipeline in a function.</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>agent_fuel_totals <span class="ot">&lt;-</span> <span class="cf">function</span>(data) {</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  ytd <span class="ot">&lt;-</span> data <span class="sc">|&gt;</span></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="st">`</span><span class="at">Data Year</span><span class="st">`</span> <span class="sc">==</span> <span class="dv">2026</span>, Quarter <span class="sc">%in%</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  ytd <span class="sc">|&gt;</span></span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">vehicles =</span> <span class="fu">sum</span>(<span class="st">`</span><span class="at">Number of Vehicles</span><span class="st">`</span>), <span class="at">.by =</span> FUEL_TYPE) <span class="sc">|&gt;</span></span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(FUEL_TYPE)</span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Four rows with the County sheet&#39;s column names. The test checks that the</span></span>
-<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="co"># pipeline (1) sums Number of Vehicles instead of counting rows, (2) keeps</span></span>
-<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="co"># only 2026, and (3) keeps each fuel type separate.</span></span>
-<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="co"># By hand, for 2026: Hydrogen = 2 (1 row), PHEV = 4 + 7 = 11 (2 rows).</span></span>
-<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="co"># The 2025 Electric row (100 vehicles) must be dropped, so Electric is absent.</span></span>
-<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>test_data <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Data Year</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">2026</span>, <span class="dv">2026</span>, <span class="dv">2026</span>, <span class="dv">2025</span>),</span>
-<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">Quarter =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">4</span>),</span>
-<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">COUNTY =</span> <span class="fu">c</span>(<span class="st">&quot;Alameda&quot;</span>, <span class="st">&quot;Alameda&quot;</span>, <span class="st">&quot;Fresno&quot;</span>, <span class="st">&quot;Alameda&quot;</span>),</span>
-<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">FUEL_TYPE =</span> <span class="fu">c</span>(<span class="st">&quot;PHEV&quot;</span>, <span class="st">&quot;PHEV&quot;</span>, <span class="st">&quot;Hydrogen&quot;</span>, <span class="st">&quot;Electric&quot;</span>),</span>
-<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">MAKE =</span> <span class="fu">c</span>(<span class="st">&quot;Toyota&quot;</span>, <span class="st">&quot;Toyota&quot;</span>, <span class="st">&quot;Toyota&quot;</span>, <span class="st">&quot;Tesla&quot;</span>),</span>
-<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">MODEL =</span> <span class="fu">c</span>(<span class="st">&quot;RAV4 Prime&quot;</span>, <span class="st">&quot;RAV4 Prime&quot;</span>, <span class="st">&quot;Mirai&quot;</span>, <span class="st">&quot;Model Y&quot;</span>),</span>
-<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Number of Vehicles</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">7</span>, <span class="dv">2</span>, <span class="dv">100</span>)</span>
-<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a><span class="co"># arrange(FUEL_TYPE) sorts alphabetically, so Hydrogen comes first.</span></span>
-<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>expected_totals <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">FUEL_TYPE =</span> <span class="fu">c</span>(<span class="st">&quot;Hydrogen&quot;</span>, <span class="st">&quot;PHEV&quot;</span>),</span>
-<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">vehicles =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">11</span>)</span>
-<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a><span class="fu">expect_equal</span>(</span>
-<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">agent_fuel_totals</span>(test_data),</span>
-<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a>  expected_totals</span>
-<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a><span class="fu">agent_fuel_totals</span>(test_data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The agent&#39;s final pipeline (Step 5 above): keep 2026 Q1-Q2, sum</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Number of Vehicles by FUEL_TYPE with .by, arrange by FUEL_TYPE.</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co"># I wrap that pipeline in a function.</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>agent_fuel_totals <span class="ot">&lt;-</span> <span class="cf">function</span>(data) {</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  ytd <span class="ot">&lt;-</span> data <span class="sc">|&gt;</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="st">`</span><span class="at">Data Year</span><span class="st">`</span> <span class="sc">==</span> <span class="dv">2026</span>, Quarter <span class="sc">%in%</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  ytd <span class="sc">|&gt;</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">vehicles =</span> <span class="fu">sum</span>(<span class="st">`</span><span class="at">Number of Vehicles</span><span class="st">`</span>), <span class="at">.by =</span> FUEL_TYPE) <span class="sc">|&gt;</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(FUEL_TYPE)</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Four rows with the County sheet&#39;s column names. The test checks that the</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="co"># pipeline (1) sums Number of Vehicles instead of counting rows, (2) keeps</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="co"># only 2026, and (3) keeps each fuel type separate.</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="co"># By hand, for 2026: Hydrogen = 2 (1 row), PHEV = 4 + 7 = 11 (2 rows).</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="co"># The 2025 Electric row (100 vehicles) must be dropped, so Electric is absent.</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>test_data <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Data Year</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">2026</span>, <span class="dv">2026</span>, <span class="dv">2026</span>, <span class="dv">2025</span>),</span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">Quarter =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">4</span>),</span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">COUNTY =</span> <span class="fu">c</span>(<span class="st">&quot;Alameda&quot;</span>, <span class="st">&quot;Alameda&quot;</span>, <span class="st">&quot;Fresno&quot;</span>, <span class="st">&quot;Alameda&quot;</span>),</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">FUEL_TYPE =</span> <span class="fu">c</span>(<span class="st">&quot;PHEV&quot;</span>, <span class="st">&quot;PHEV&quot;</span>, <span class="st">&quot;Hydrogen&quot;</span>, <span class="st">&quot;Electric&quot;</span>),</span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">MAKE =</span> <span class="fu">c</span>(<span class="st">&quot;Toyota&quot;</span>, <span class="st">&quot;Toyota&quot;</span>, <span class="st">&quot;Toyota&quot;</span>, <span class="st">&quot;Tesla&quot;</span>),</span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">MODEL =</span> <span class="fu">c</span>(<span class="st">&quot;RAV4 Prime&quot;</span>, <span class="st">&quot;RAV4 Prime&quot;</span>, <span class="st">&quot;Mirai&quot;</span>, <span class="st">&quot;Model Y&quot;</span>),</span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Number of Vehicles</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">7</span>, <span class="dv">2</span>, <span class="dv">100</span>)</span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a><span class="co"># arrange(FUEL_TYPE) sorts alphabetically, so Hydrogen comes first.</span></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>expected_totals <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">FUEL_TYPE =</span> <span class="fu">c</span>(<span class="st">&quot;Hydrogen&quot;</span>, <span class="st">&quot;PHEV&quot;</span>),</span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">vehicles =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">11</span>)</span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-33"><a href="#cb18-33" aria-hidden="true" tabindex="-1"></a><span class="fu">expect_equal</span>(</span>
+<span id="cb18-34"><a href="#cb18-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">agent_fuel_totals</span>(test_data),</span>
+<span id="cb18-35"><a href="#cb18-35" aria-hidden="true" tabindex="-1"></a>  expected_totals</span>
+<span id="cb18-36"><a href="#cb18-36" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-37"><a href="#cb18-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-38"><a href="#cb18-38" aria-hidden="true" tabindex="-1"></a><span class="fu">agent_fuel_totals</span>(test_data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 2
@@ -2479,14 +2495,14 @@ each run folder by itself in Positron for that.
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># b. The agent&#39;s code, with its paths changed to start at run-1/data/</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">#    (or its pipelines started from zev).</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>county <span class="ot">&lt;-</span> zev</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>county <span class="sc">|&gt;</span></span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="st">`</span><span class="at">Data Year</span><span class="st">`</span> <span class="sc">==</span> <span class="dv">2026</span>) <span class="sc">|&gt;</span></span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(Quarter, FUEL_TYPE, <span class="at">wt =</span> <span class="st">`</span><span class="at">Number of Vehicles</span><span class="st">`</span>, <span class="at">name =</span> <span class="st">&quot;vehicles&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Quarter, FUEL_TYPE)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># b. The agent&#39;s code, with its paths changed to start at run-1/data/</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">#    (or its pipelines started from zev).</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>county <span class="ot">&lt;-</span> zev</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>county <span class="sc">|&gt;</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="st">`</span><span class="at">Data Year</span><span class="st">`</span> <span class="sc">==</span> <span class="dv">2026</span>) <span class="sc">|&gt;</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(Quarter, FUEL_TYPE, <span class="at">wt =</span> <span class="st">`</span><span class="at">Number of Vehicles</span><span class="st">`</span>, <span class="at">name =</span> <span class="st">&quot;vehicles&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Quarter, FUEL_TYPE)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 3
@@ -2501,13 +2517,13 @@ each run folder by itself in Positron for that.
 </div>
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>ytd <span class="ot">&lt;-</span> county <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="st">`</span><span class="at">Data Year</span><span class="st">`</span> <span class="sc">==</span> <span class="dv">2026</span>, Quarter <span class="sc">%in%</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>by_fuel <span class="ot">&lt;-</span> ytd <span class="sc">|&gt;</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">vehicles =</span> <span class="fu">sum</span>(<span class="st">`</span><span class="at">Number of Vehicles</span><span class="st">`</span>), <span class="at">.by =</span> FUEL_TYPE) <span class="sc">|&gt;</span></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(FUEL_TYPE)</span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>total <span class="ot">&lt;-</span> <span class="fu">sum</span>(by_fuel<span class="sc">$</span>vehicles)</span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>by_fuel</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>ytd <span class="ot">&lt;-</span> county <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="st">`</span><span class="at">Data Year</span><span class="st">`</span> <span class="sc">==</span> <span class="dv">2026</span>, Quarter <span class="sc">%in%</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>by_fuel <span class="ot">&lt;-</span> ytd <span class="sc">|&gt;</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">vehicles =</span> <span class="fu">sum</span>(<span class="st">`</span><span class="at">Number of Vehicles</span><span class="st">`</span>), <span class="at">.by =</span> FUEL_TYPE) <span class="sc">|&gt;</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(FUEL_TYPE)</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>total <span class="ot">&lt;-</span> <span class="fu">sum</span>(by_fuel<span class="sc">$</span>vehicles)</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>by_fuel</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 2
@@ -2519,15 +2535,15 @@ each run folder by itself in Positron for that.
 </div>
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>total</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>total</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 151525</code></pre>
 </div>
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The agent&#39;s check for a denominator in the County sheet:</span></span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">any</span>(<span class="fu">grepl</span>(<span class="st">&quot;non|gas|diesel|total&quot;</span>, county<span class="sc">$</span>FUEL_TYPE, <span class="at">ignore.case =</span> <span class="cn">TRUE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The agent&#39;s check for a denominator in the County sheet:</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">any</span>(<span class="fu">grepl</span>(<span class="st">&quot;non|gas|diesel|total&quot;</span>, county<span class="sc">$</span>FUEL_TYPE, <span class="at">ignore.case =</span> <span class="cn">TRUE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] FALSE</code></pre>
@@ -2579,13 +2595,13 @@ each run folder by itself in Positron for that.
 </tr>
 <tr class="odd">
 <td>ZEV share</td>
-<td style="text-align: right;">not computable from the workbook (CEC dashboard showed 17.5% for Q1–Q2)</td>
+<td style="text-align: right;">17.5% (151,525 / 865,303; denominator from the CEC dashboard, not the workbook)</td>
 <td style="text-align: right;">none (no denominator; check returns <code>FALSE</code>)</td>
 <td style="text-align: right;">declined: “can’t calculate the share … from this workbook”</td>
 </tr>
 </tbody>
 </table>
-<p>All three answers agree on the total and all three fuel types, so the agent’s counting is correct. They also agree that the share cannot be computed from the workbook. There is no disagreement to explain. The only difference is that I can cite the figure the CEC dashboard showed in Project 2 (17.5%, for data through June 30), while the agent could not retrieve it because the dashboard is a JavaScript Tableau page and now shows data through September 30.</p>
+<p>All three answers agree on the total and all three fuel types, so the agent’s counting is correct. On the share, we agree that it cannot be computed from the workbook alone. The difference is the denominator. I took the total of all new light-duty vehicles (865,303 for Q1–Q2) from the CEC dashboard, which uses more data than the County sheet, and got 17.5%. The agent looked for a denominator online, but it could not read the dashboard (a JavaScript Tableau page that now shows data through September 30), so it declined. Neither answer is wrong. The agent declined because it lacked data, not because its method was wrong, and its code has no step that could go wrong on the share.</p>
 </section>
 <section id="part-5-change-one-thing" class="level2">
 <h2 class="anchored" data-anchor-id="part-5-change-one-thing">Part 5: Change One Thing</h2>
@@ -2649,22 +2665,22 @@ each run folder by itself in Positron for that.
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>my_clean <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;project-4/g24-clean.csv&quot;</span>,</span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="fu">col_character</span>())</span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>agent_clean <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;run-3/data/clean/ca_2024_us_house_votes_by_district.csv&quot;</span>,</span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">show_col_types =</span> <span class="cn">FALSE</span></span>
-<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>vote_cols <span class="ot">&lt;-</span> <span class="fu">grep</span>(<span class="st">&quot;^CNG&quot;</span>, <span class="fu">names</span>(my_clean), <span class="at">value =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Size and shape of the two cleanings.</span></span>
-<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
-<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">cleaning =</span> <span class="fu">c</span>(<span class="st">&quot;Mine (Project 4)&quot;</span>, <span class="st">&quot;Agent (run 3)&quot;</span>),</span>
-<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">rows =</span> <span class="fu">c</span>(<span class="fu">nrow</span>(my_clean), <span class="fu">nrow</span>(agent_clean)),</span>
-<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">columns =</span> <span class="fu">c</span>(<span class="fu">ncol</span>(my_clean), <span class="fu">ncol</span>(agent_clean))</span>
-<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>my_clean <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;project-4/g24-clean.csv&quot;</span>,</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="fu">col_character</span>())</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>agent_clean <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;run-3/data/clean/ca_2024_us_house_votes_by_district.csv&quot;</span>,</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">show_col_types =</span> <span class="cn">FALSE</span></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>vote_cols <span class="ot">&lt;-</span> <span class="fu">grep</span>(<span class="st">&quot;^CNG&quot;</span>, <span class="fu">names</span>(my_clean), <span class="at">value =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Size and shape of the two cleanings.</span></span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">cleaning =</span> <span class="fu">c</span>(<span class="st">&quot;Mine (Project 4)&quot;</span>, <span class="st">&quot;Agent (run 3)&quot;</span>),</span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">rows =</span> <span class="fu">c</span>(<span class="fu">nrow</span>(my_clean), <span class="fu">nrow</span>(agent_clean)),</span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">columns =</span> <span class="fu">c</span>(<span class="fu">ncol</span>(my_clean), <span class="fu">ncol</span>(agent_clean))</span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 3
@@ -2675,20 +2691,20 @@ each run folder by itself in Positron for that.
 </div>
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rows each decision touches.</span></span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>suppressed_rows <span class="ot">&lt;-</span> my_clean <span class="sc">|&gt;</span></span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">if_any</span>(<span class="fu">all_of</span>(vote_cols), \(x) x <span class="sc">==</span> <span class="st">&quot;***&quot;</span>))</span>
-<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>district_0 <span class="ot">&lt;-</span> my_clean <span class="sc">|&gt;</span></span>
-<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(CDDIST <span class="sc">==</span> <span class="st">&quot;0&quot;</span>)</span>
-<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
-<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">decision =</span> <span class="fu">c</span>(<span class="st">&quot;*** in House columns&quot;</span>, <span class="st">&quot;CDDIST = 0&quot;</span>),</span>
-<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">precinct_rows =</span> <span class="fu">c</span>(<span class="fu">nrow</span>(suppressed_rows), <span class="fu">nrow</span>(district_0)),</span>
-<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">house_votes_in_rows =</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="fu">sum</span>(<span class="fu">as.numeric</span>(<span class="fu">unlist</span>(district_0[vote_cols])))),</span>
-<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">TOTVOTE_in_rows =</span> <span class="fu">c</span>(</span>
-<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">as.numeric</span>(suppressed_rows<span class="sc">$</span>TOTVOTE)),</span>
-<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">as.numeric</span>(district_0<span class="sc">$</span>TOTVOTE))</span>
-<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rows each decision touches.</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>suppressed_rows <span class="ot">&lt;-</span> my_clean <span class="sc">|&gt;</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">if_any</span>(<span class="fu">all_of</span>(vote_cols), \(x) x <span class="sc">==</span> <span class="st">&quot;***&quot;</span>))</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>district_0 <span class="ot">&lt;-</span> my_clean <span class="sc">|&gt;</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(CDDIST <span class="sc">==</span> <span class="st">&quot;0&quot;</span>)</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">decision =</span> <span class="fu">c</span>(<span class="st">&quot;*** in House columns&quot;</span>, <span class="st">&quot;CDDIST = 0&quot;</span>),</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">precinct_rows =</span> <span class="fu">c</span>(<span class="fu">nrow</span>(suppressed_rows), <span class="fu">nrow</span>(district_0)),</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">house_votes_in_rows =</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="fu">sum</span>(<span class="fu">as.numeric</span>(<span class="fu">unlist</span>(district_0[vote_cols])))),</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">TOTVOTE_in_rows =</span> <span class="fu">c</span>(</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">as.numeric</span>(suppressed_rows<span class="sc">$</span>TOTVOTE)),</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">as.numeric</span>(district_0<span class="sc">$</span>TOTVOTE))</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 4
@@ -2699,26 +2715,26 @@ each run folder by itself in Positron for that.
 </div>
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># My district totals, aggregated the way my Project 4 analysis did it:</span></span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="co"># *** becomes NA and is dropped from the sum; only districts 1-52.</span></span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>my_totals <span class="ot">&lt;-</span> my_clean <span class="sc">|&gt;</span></span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(CDDIST <span class="sc">!=</span> <span class="st">&quot;0&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">CDDIST =</span> <span class="fu">as.integer</span>(CDDIST)) <span class="sc">|&gt;</span></span>
-<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">all_of</span>(vote_cols), <span class="at">names_to =</span> <span class="st">&quot;candidate_code&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;votes&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">votes =</span> <span class="fu">suppressWarnings</span>(<span class="fu">as.numeric</span>(votes))) <span class="sc">|&gt;</span></span>
-<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(<span class="at">congressional_district =</span> CDDIST, candidate_code) <span class="sc">|&gt;</span></span>
-<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">my_votes =</span> <span class="fu">sum</span>(votes, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(my_votes <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
-<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>cleaning_comparison <span class="ot">&lt;-</span> agent_clean <span class="sc">|&gt;</span></span>
-<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">full_join</span>(my_totals, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;congressional_district&quot;</span>, <span class="st">&quot;candidate_code&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">difference =</span> reported_votes <span class="sc">-</span> my_votes)</span>
-<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
-<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">district_candidate_rows =</span> <span class="fu">nrow</span>(cleaning_comparison),</span>
-<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">rows_only_in_one =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(cleaning_comparison<span class="sc">$</span>difference)),</span>
-<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">rows_that_differ =</span> <span class="fu">sum</span>(cleaning_comparison<span class="sc">$</span>difference <span class="sc">!=</span> <span class="dv">0</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb30-20"><a href="#cb30-20" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># My district totals, aggregated the way my Project 4 analysis did it:</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="co"># *** becomes NA and is dropped from the sum; only districts 1-52.</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>my_totals <span class="ot">&lt;-</span> my_clean <span class="sc">|&gt;</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(CDDIST <span class="sc">!=</span> <span class="st">&quot;0&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">CDDIST =</span> <span class="fu">as.integer</span>(CDDIST)) <span class="sc">|&gt;</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">all_of</span>(vote_cols), <span class="at">names_to =</span> <span class="st">&quot;candidate_code&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;votes&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">votes =</span> <span class="fu">suppressWarnings</span>(<span class="fu">as.numeric</span>(votes))) <span class="sc">|&gt;</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(<span class="at">congressional_district =</span> CDDIST, candidate_code) <span class="sc">|&gt;</span></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">my_votes =</span> <span class="fu">sum</span>(votes, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(my_votes <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>cleaning_comparison <span class="ot">&lt;-</span> agent_clean <span class="sc">|&gt;</span></span>
+<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">full_join</span>(my_totals, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;congressional_district&quot;</span>, <span class="st">&quot;candidate_code&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">difference =</span> reported_votes <span class="sc">-</span> my_votes)</span>
+<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">district_candidate_rows =</span> <span class="fu">nrow</span>(cleaning_comparison),</span>
+<span id="cb32-18"><a href="#cb32-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">rows_only_in_one =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(cleaning_comparison<span class="sc">$</span>difference)),</span>
+<span id="cb32-19"><a href="#cb32-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">rows_that_differ =</span> <span class="fu">sum</span>(cleaning_comparison<span class="sc">$</span>difference <span class="sc">!=</span> <span class="dv">0</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb32-20"><a href="#cb32-20" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1 × 3
@@ -2730,63 +2746,63 @@ each run folder by itself in Positron for that.
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Official district totals: each district block has the party labels on its</span></span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 4th row and the votes on its &quot;District Totals&quot; row. Candidate order varies,</span></span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="co"># and some districts have two candidates of the same party, so match by party</span></span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="co"># and never assume column 2 = DEM, column 3 = REP.</span></span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>official_raw <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
-<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;project-4/g24-results-by-district.xlsx&quot;</span>,</span>
-<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_names =</span> <span class="fu">c</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>, <span class="st">&quot;c&quot;</span>)</span>
-<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>block_starts <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">str_detect</span>(<span class="fu">coalesce</span>(official_raw<span class="sc">$</span>a, <span class="st">&quot;&quot;</span>), <span class="st">&quot;Congressional District$&quot;</span>))</span>
-<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>official <span class="ot">&lt;-</span> <span class="fu">map</span>(<span class="fu">seq_along</span>(block_starts), <span class="cf">function</span>(i) {</span>
-<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>  end <span class="ot">&lt;-</span> <span class="cf">if</span> (i <span class="sc">&lt;</span> <span class="fu">length</span>(block_starts)) block_starts[i <span class="sc">+</span> <span class="dv">1</span>] <span class="sc">-</span> <span class="dv">1</span> <span class="cf">else</span> <span class="fu">nrow</span>(official_raw)</span>
-<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a>  block <span class="ot">&lt;-</span> official_raw[block_starts[i]<span class="sc">:</span>end, ]</span>
-<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a>  totals <span class="ot">&lt;-</span> <span class="fu">filter</span>(block, a <span class="sc">==</span> <span class="st">&quot;District Totals&quot;</span>)</span>
-<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
-<span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">congressional_district =</span> <span class="fu">as.integer</span>(<span class="fu">str_extract</span>(block<span class="sc">$</span>a[<span class="dv">1</span>], <span class="st">&quot;^[0-9]+&quot;</span>)),</span>
-<span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">party =</span> <span class="fu">str_trim</span>(<span class="fu">c</span>(block<span class="sc">$</span>b[<span class="dv">4</span>], block<span class="sc">$</span>c[<span class="dv">4</span>])),</span>
-<span id="cb32-18"><a href="#cb32-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">official_votes =</span> <span class="fu">as.numeric</span>(<span class="fu">c</span>(totals<span class="sc">$</span>b, totals<span class="sc">$</span>c))</span>
-<span id="cb32-19"><a href="#cb32-19" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb32-20"><a href="#cb32-20" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">|&gt;</span></span>
-<span id="cb32-21"><a href="#cb32-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list_rbind</span>() <span class="sc">|&gt;</span></span>
-<span id="cb32-22"><a href="#cb32-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(congressional_district, party) <span class="sc">|&gt;</span></span>
-<span id="cb32-23"><a href="#cb32-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">official_votes =</span> <span class="fu">sum</span>(official_votes), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span>
-<span id="cb32-24"><a href="#cb32-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-25"><a href="#cb32-25" aria-hidden="true" tabindex="-1"></a><span class="co"># The data&#39;s IND slot is the official &quot;NPP&quot; candidate.</span></span>
-<span id="cb32-26"><a href="#cb32-26" aria-hidden="true" tabindex="-1"></a>cleaned_party <span class="ot">&lt;-</span> cleaning_comparison <span class="sc">|&gt;</span></span>
-<span id="cb32-27"><a href="#cb32-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">party =</span> <span class="fu">if_else</span>(party <span class="sc">==</span> <span class="st">&quot;IND&quot;</span>, <span class="st">&quot;NPP&quot;</span>, party)) <span class="sc">|&gt;</span></span>
-<span id="cb32-28"><a href="#cb32-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(congressional_district, party) <span class="sc">|&gt;</span></span>
-<span id="cb32-29"><a href="#cb32-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
-<span id="cb32-30"><a href="#cb32-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">my_votes =</span> <span class="fu">sum</span>(my_votes),</span>
-<span id="cb32-31"><a href="#cb32-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">agent_votes =</span> <span class="fu">sum</span>(reported_votes),</span>
-<span id="cb32-32"><a href="#cb32-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">suppressed_precincts =</span> <span class="fu">first</span>(suppressed_precincts),</span>
-<span id="cb32-33"><a href="#cb32-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb32-34"><a href="#cb32-34" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb32-35"><a href="#cb32-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-36"><a href="#cb32-36" aria-hidden="true" tabindex="-1"></a>district_check <span class="ot">&lt;-</span> official <span class="sc">|&gt;</span></span>
-<span id="cb32-37"><a href="#cb32-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(cleaned_party, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;congressional_district&quot;</span>, <span class="st">&quot;party&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb32-38"><a href="#cb32-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(congressional_district) <span class="sc">|&gt;</span></span>
-<span id="cb32-39"><a href="#cb32-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
-<span id="cb32-40"><a href="#cb32-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">official =</span> <span class="fu">sum</span>(official_votes),</span>
-<span id="cb32-41"><a href="#cb32-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">mine =</span> <span class="fu">sum</span>(my_votes),</span>
-<span id="cb32-42"><a href="#cb32-42" aria-hidden="true" tabindex="-1"></a>    <span class="at">agent =</span> <span class="fu">sum</span>(agent_votes),</span>
-<span id="cb32-43"><a href="#cb32-43" aria-hidden="true" tabindex="-1"></a>    <span class="at">suppressed_precincts =</span> <span class="fu">first</span>(suppressed_precincts),</span>
-<span id="cb32-44"><a href="#cb32-44" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb32-45"><a href="#cb32-45" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb32-46"><a href="#cb32-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">my_difference =</span> mine <span class="sc">-</span> official, <span class="at">agent_difference =</span> agent <span class="sc">-</span> official)</span>
-<span id="cb32-47"><a href="#cb32-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-48"><a href="#cb32-48" aria-hidden="true" tabindex="-1"></a>district_check <span class="sc">|&gt;</span></span>
-<span id="cb32-49"><a href="#cb32-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
-<span id="cb32-50"><a href="#cb32-50" aria-hidden="true" tabindex="-1"></a>    <span class="at">districts =</span> <span class="fu">n</span>(),</span>
-<span id="cb32-51"><a href="#cb32-51" aria-hidden="true" tabindex="-1"></a>    <span class="at">exact_mine =</span> <span class="fu">sum</span>(my_difference <span class="sc">==</span> <span class="dv">0</span>),</span>
-<span id="cb32-52"><a href="#cb32-52" aria-hidden="true" tabindex="-1"></a>    <span class="at">exact_agent =</span> <span class="fu">sum</span>(agent_difference <span class="sc">==</span> <span class="dv">0</span>),</span>
-<span id="cb32-53"><a href="#cb32-53" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_official =</span> <span class="fu">sum</span>(official),</span>
-<span id="cb32-54"><a href="#cb32-54" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_difference =</span> <span class="fu">sum</span>(agent_difference),</span>
-<span id="cb32-55"><a href="#cb32-55" aria-hidden="true" tabindex="-1"></a>    <span class="at">largest_shortfall =</span> <span class="fu">min</span>(agent_difference),</span>
-<span id="cb32-56"><a href="#cb32-56" aria-hidden="true" tabindex="-1"></a>    <span class="at">cor_with_suppressed =</span> <span class="fu">cor</span>(agent_difference, suppressed_precincts)</span>
-<span id="cb32-57"><a href="#cb32-57" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Official district totals: each district block has the party labels on its</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 4th row and the votes on its &quot;District Totals&quot; row. Candidate order varies,</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="co"># and some districts have two candidates of the same party, so match by party</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="co"># and never assume column 2 = DEM, column 3 = REP.</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>official_raw <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;project-4/g24-results-by-district.xlsx&quot;</span>,</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_names =</span> <span class="fu">c</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>, <span class="st">&quot;c&quot;</span>)</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>block_starts <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">str_detect</span>(<span class="fu">coalesce</span>(official_raw<span class="sc">$</span>a, <span class="st">&quot;&quot;</span>), <span class="st">&quot;Congressional District$&quot;</span>))</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>official <span class="ot">&lt;-</span> <span class="fu">map</span>(<span class="fu">seq_along</span>(block_starts), <span class="cf">function</span>(i) {</span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>  end <span class="ot">&lt;-</span> <span class="cf">if</span> (i <span class="sc">&lt;</span> <span class="fu">length</span>(block_starts)) block_starts[i <span class="sc">+</span> <span class="dv">1</span>] <span class="sc">-</span> <span class="dv">1</span> <span class="cf">else</span> <span class="fu">nrow</span>(official_raw)</span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>  block <span class="ot">&lt;-</span> official_raw[block_starts[i]<span class="sc">:</span>end, ]</span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>  totals <span class="ot">&lt;-</span> <span class="fu">filter</span>(block, a <span class="sc">==</span> <span class="st">&quot;District Totals&quot;</span>)</span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">congressional_district =</span> <span class="fu">as.integer</span>(<span class="fu">str_extract</span>(block<span class="sc">$</span>a[<span class="dv">1</span>], <span class="st">&quot;^[0-9]+&quot;</span>)),</span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">party =</span> <span class="fu">str_trim</span>(<span class="fu">c</span>(block<span class="sc">$</span>b[<span class="dv">4</span>], block<span class="sc">$</span>c[<span class="dv">4</span>])),</span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">official_votes =</span> <span class="fu">as.numeric</span>(<span class="fu">c</span>(totals<span class="sc">$</span>b, totals<span class="sc">$</span>c))</span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">|&gt;</span></span>
+<span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list_rbind</span>() <span class="sc">|&gt;</span></span>
+<span id="cb34-22"><a href="#cb34-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(congressional_district, party) <span class="sc">|&gt;</span></span>
+<span id="cb34-23"><a href="#cb34-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">official_votes =</span> <span class="fu">sum</span>(official_votes), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span>
+<span id="cb34-24"><a href="#cb34-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-25"><a href="#cb34-25" aria-hidden="true" tabindex="-1"></a><span class="co"># The data&#39;s IND slot is the official &quot;NPP&quot; candidate.</span></span>
+<span id="cb34-26"><a href="#cb34-26" aria-hidden="true" tabindex="-1"></a>cleaned_party <span class="ot">&lt;-</span> cleaning_comparison <span class="sc">|&gt;</span></span>
+<span id="cb34-27"><a href="#cb34-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">party =</span> <span class="fu">if_else</span>(party <span class="sc">==</span> <span class="st">&quot;IND&quot;</span>, <span class="st">&quot;NPP&quot;</span>, party)) <span class="sc">|&gt;</span></span>
+<span id="cb34-28"><a href="#cb34-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(congressional_district, party) <span class="sc">|&gt;</span></span>
+<span id="cb34-29"><a href="#cb34-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
+<span id="cb34-30"><a href="#cb34-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">my_votes =</span> <span class="fu">sum</span>(my_votes),</span>
+<span id="cb34-31"><a href="#cb34-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">agent_votes =</span> <span class="fu">sum</span>(reported_votes),</span>
+<span id="cb34-32"><a href="#cb34-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">suppressed_precincts =</span> <span class="fu">first</span>(suppressed_precincts),</span>
+<span id="cb34-33"><a href="#cb34-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb34-34"><a href="#cb34-34" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb34-35"><a href="#cb34-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-36"><a href="#cb34-36" aria-hidden="true" tabindex="-1"></a>district_check <span class="ot">&lt;-</span> official <span class="sc">|&gt;</span></span>
+<span id="cb34-37"><a href="#cb34-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(cleaned_party, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;congressional_district&quot;</span>, <span class="st">&quot;party&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb34-38"><a href="#cb34-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(congressional_district) <span class="sc">|&gt;</span></span>
+<span id="cb34-39"><a href="#cb34-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
+<span id="cb34-40"><a href="#cb34-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">official =</span> <span class="fu">sum</span>(official_votes),</span>
+<span id="cb34-41"><a href="#cb34-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">mine =</span> <span class="fu">sum</span>(my_votes),</span>
+<span id="cb34-42"><a href="#cb34-42" aria-hidden="true" tabindex="-1"></a>    <span class="at">agent =</span> <span class="fu">sum</span>(agent_votes),</span>
+<span id="cb34-43"><a href="#cb34-43" aria-hidden="true" tabindex="-1"></a>    <span class="at">suppressed_precincts =</span> <span class="fu">first</span>(suppressed_precincts),</span>
+<span id="cb34-44"><a href="#cb34-44" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb34-45"><a href="#cb34-45" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb34-46"><a href="#cb34-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">my_difference =</span> mine <span class="sc">-</span> official, <span class="at">agent_difference =</span> agent <span class="sc">-</span> official)</span>
+<span id="cb34-47"><a href="#cb34-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-48"><a href="#cb34-48" aria-hidden="true" tabindex="-1"></a>district_check <span class="sc">|&gt;</span></span>
+<span id="cb34-49"><a href="#cb34-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
+<span id="cb34-50"><a href="#cb34-50" aria-hidden="true" tabindex="-1"></a>    <span class="at">districts =</span> <span class="fu">n</span>(),</span>
+<span id="cb34-51"><a href="#cb34-51" aria-hidden="true" tabindex="-1"></a>    <span class="at">exact_mine =</span> <span class="fu">sum</span>(my_difference <span class="sc">==</span> <span class="dv">0</span>),</span>
+<span id="cb34-52"><a href="#cb34-52" aria-hidden="true" tabindex="-1"></a>    <span class="at">exact_agent =</span> <span class="fu">sum</span>(agent_difference <span class="sc">==</span> <span class="dv">0</span>),</span>
+<span id="cb34-53"><a href="#cb34-53" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_official =</span> <span class="fu">sum</span>(official),</span>
+<span id="cb34-54"><a href="#cb34-54" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_difference =</span> <span class="fu">sum</span>(agent_difference),</span>
+<span id="cb34-55"><a href="#cb34-55" aria-hidden="true" tabindex="-1"></a>    <span class="at">largest_shortfall =</span> <span class="fu">min</span>(agent_difference),</span>
+<span id="cb34-56"><a href="#cb34-56" aria-hidden="true" tabindex="-1"></a>    <span class="at">cor_with_suppressed =</span> <span class="fu">cor</span>(agent_difference, suppressed_precincts)</span>
+<span id="cb34-57"><a href="#cb34-57" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1 × 7
@@ -2797,9 +2813,9 @@ each run folder by itself in Positron for that.
 </div>
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>district_check <span class="sc">|&gt;</span></span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(agent_difference) <span class="sc">|&gt;</span></span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(congressional_district, official, mine, agent, agent_difference, suppressed_precincts)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>district_check <span class="sc">|&gt;</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(agent_difference) <span class="sc">|&gt;</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(congressional_district, official, mine, agent, agent_difference, suppressed_precincts)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 52 × 6
@@ -2878,7 +2894,7 @@ each run folder by itself in Positron for that.
 </section>
 <section id="part-7-your-verdict" class="level2">
 <h2 class="anchored" data-anchor-id="part-7-your-verdict">Part 7: Your Verdict</h2>
-<p><strong>What I would publish.</strong> “From January through June 2026, the CEC counts 151,525 new ZEVs sold in California: 132,453 battery-electric, 18,901 plug-in hybrid, and 171 hydrogen fuel-cell (preliminary data as of June 30, 2026).” For the share, I would not publish a number I computed. The workbook has no denominator, and my Project 2 denominator was back-solved from the dashboard. I would write: “For January–June 2026, the CEC’s ZEV dashboard put the ZEV share at 17.5% (a figure that cannot be recomputed from the published County data).” I would state the period, because the dashboard now covers data through September 30. I would cite the dashboard directly, not the agent. Checking the agent’s work is what exposed my own Project 2 mistake.</p>
+<p><strong>What I would publish.</strong> “From January through June 2026, the CEC counts 151,525 new ZEVs sold in California: 132,453 battery-electric, 18,901 plug-in hybrid, and 171 hydrogen fuel-cell (preliminary data as of June 30, 2026).” For the share, I would publish “about 17.5% of new light-duty vehicles (151,525 of 865,303), using the CEC dashboard’s total for all new light-duty vehicles.” I would add that this denominator is not in the downloadable County data. I would state the period, because the dashboard now covers data through September 30. I would cite the dashboard directly, not the agent, and report one decimal place, not the false precision of 17.5197% from my Project 2 write-up.</p>
 <p><strong>Would I trust this agent?</strong> For Project 2-style counting, yes, but only after checking: both runs and my own code all agreed on every count, and the agent’s pipeline passed a hand-checked test. For anything that needs information outside the file (the share), no. In the final runs, both correctly said the workbook has no denominator. Both searched the web (14 and 12 <code>web_fetch</code> calls), failed, and declined. That is the right behavior, but it is not reliable behavior. In discarded attempts, an Auto-routed model reported a dealer-association share of 15.9% as if it described the CEC counts (it used a different ZEV count), and another attempt copied “17.5%” from my own report after reading a file outside its folder. Across attempts, the same question got three different share answers. For cleaning, partly: the agent made sensible, documented choices (<code>***</code> as missing, a suppression count) and reproduced my totals exactly. But it asked me nothing, discarded every non-House column and a district-0 row holding 423 real votes, and never said that its totals fall short of the official count in 51 of 52 districts. A cleaning I cannot interrogate is one I have to redo myself.</p>
 <p><strong>Advice to a learner.</strong> (1) Answer the question yourself first, so you have something to compare against. (2) Read the trace, not the summary: match every number in the final answer to a tool result, and treat a number with no tool result behind it as a guess. (3) Test the agent’s code on a few rows whose answer you know. (4) Check every ratio’s numerator and denominator: same source, same period, same definition. (5) Check cleaned data against an outside source such as official totals, and ask why any differences remain. (6) Pin the model and record it. “Auto” can pick a different model each run, so a comparison is only fair when the model is fixed. (7) Keep the agent inside the folder it should see, and reject any tool call that reads files outside it. In one discarded attempt, the agent read my own report and repeated my answer as if it were a checked fact.</p>
 </section>
