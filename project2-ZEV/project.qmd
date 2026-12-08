@@ -56,7 +56,7 @@ The data record estimated new ZEV sales rather than direct purchase transactions
 
 What types of transactions are included in the tally, and what types are excluded?
 
-According to the dashtable, the tally includes DMV registrations which CEC indetified as new sales(shown no evidence of transfer of the ownership and been purchased in a specified timeframe [zev01 row4]). It excludes tranferred vehicles, registered vehicle and vehicles with inappropiate model year or high odometer reading.
+According to the dashboard, the tally includes DMV registrations which CEC identified as new sales(shown no evidence of transfer of the ownership and been purchased in a specified timeframe zev01[[1]][4]). It excludes transferred vehicles, registered vehicle and vehicles with inappropiate model year or high odometer reading.
 
 #### Unit of observation
 
@@ -143,7 +143,7 @@ zev02 |>
 Electric 132,453
 Hydrogen 171
 PHEV 18,901
-BEV total sales can not be specified due to the lack of the odormeter data.
+BEV total sales can not be specified due to the lack of the mileage data.
 
 #### 5. Year-to-date ZEV Share
 
@@ -351,7 +351,7 @@ rep_counties <- c("Kern", "Shasta", "Modoc", "Lassen", "Tehama", "Kings",
 
 **Comparison years and rationale:** 2024 & 2025. Elon Musk involved in DOGE in early 2025 which effected 2025 tesla sales. The sales of 2024 is perfect comparison since it collected the full-year data and it wasn't much impacted by the event.
 
-**Choice of raw sales counts or proportion of ZEV sales, and what this statistic does and does not control for:** proportion of ZEV sales. D-party and R-party county groups differ substantially in their overall market sizes. This statistic contros for differences and changes in the total number of ZEVs. While it does not control for differences in population, income, urbanlization, charging facility and stuff like that.
+**Choice of raw sales counts or proportion of ZEV sales, and what this statistic does and does not control for:** proportion of ZEV sales. D-party and R-party county groups differ substantially in their overall market sizes. This statistic controls for differences and changes in the total number of ZEVs. While it does not control for differences in population, income, urbanlization, charging facility and stuff like that.
 
 ```{r}
 elon_summary <- zev02 |>
@@ -384,6 +384,18 @@ elon_effect <- elon_summary |>
   elon_effect
 ```
 
-**Answer and interpretation:** Tesla's raw sales declined by 13.7% in D-counties, compared with an 8.7% decline in R-counties. Although it seems to suggest a larger decline in D-counties, the total ZEV market also decreased more in both sides of counties. Tesla's share of total ZEV fell from 44.5% to 41.1% in D-counties, a 3.44 percentage points. In R-counties, Tesla's share fell from 48.5% to 44.7%, a slightly larger decline of 3.80%. Therefore, after accounting for changes in the overall ZEV market, the data do not show that Tesla sales declined more in D-counties relative to R-counties.
+**Answer and interpretation:** 
++   elon_effect
+# A tibble: 2 × 7
+  political_mark tesla_sales_2024 tesla_sales_2025 raw_sales_change share_2024 share_2025 
+  <chr>                     <dbl>            <dbl>            <dbl>      <dbl>             
+1 D                         97311            84004            -13.7       44.5    41.1         
+2 R                          5190             4737             -8.7       48.5    44.7         
+ share_change
+    <dbl>
+    -3.4
+    -3.8
+
+Tesla's raw sales declined by 13.7% in D-counties, compared with an 8.7% decline in R-counties. Although it seems to suggest a larger decline in D-counties, the total ZEV market also decreased more in both sides of counties. Tesla's share of total ZEV fell from 44.5% to 41.1% in D-counties, a 3.44 percentage points. In R-counties, Tesla's share fell from 48.5% to 44.7%, a slightly larger decline of 3.80%. Therefore, after accounting for changes in the overall ZEV market, the data do not show that Tesla sales declined more in D-counties relative to R-counties.
 
 **Strongest reason this analysis could be misleading:** it's just an obeservational comparison and cannot isolate the effect of Elon Musk's involvement in DOGE. Investigated regions differ in population, income, urbanization, charging facilities. Government incentives also changed between 2024 and 2025. Therefore, the observed sales changes cannot be interpreted as evidence that Musk's political involvement caused the decline.
