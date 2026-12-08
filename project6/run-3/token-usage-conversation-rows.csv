@@ -1,0 +1,10 @@
+turn,request_in_turn,kind,branch,timestamp,time_since_previous_request,provider_id,provider_name,model_id,model_name,input_tokens,output_tokens,cache_read_tokens,cache_write_tokens,cache_write_5m_tokens,cache_write_1h_tokens,total_tokens,is_estimated,input_cost_usd,output_cost_usd,cache_read_cost_usd,cache_write_cost_usd,cache_write_5m_cost_usd,cache_write_1h_cost_usd,total_cost_usd
+1,1,main,visible,2026-11-30T07:19:26.858Z,,copilot-agent,,gpt-6-luna,gpt-6-luna,3,205,0,14133,,,14341,false,,,,,,,
+1,2,main,visible,2026-11-30T07:19:36.360Z,9.502,copilot-agent,,gpt-6-luna,gpt-6-luna,3,246,14133,243,,,14625,false,,,,,,,
+1,3,main,visible,2026-11-30T07:19:55.781Z,19.421,copilot-agent,,gpt-6-luna,gpt-6-luna,3,823,14376,2329,,,17531,false,,,,,,,
+1,4,main,visible,2026-11-30T07:23:39.633Z,223.852,copilot-agent,,gpt-6-luna,gpt-6-luna,3,934,16705,2008,,,19650,false,,,,,,,
+1,5,main,visible,2026-11-30T07:24:06.436Z,26.803,copilot-agent,,gpt-6-luna,gpt-6-luna,3,421,18713,1316,,,20453,false,,,,,,,
+1,6,main,visible,2026-11-30T07:24:47.769Z,41.333,copilot-agent,,gpt-6-luna,gpt-6-luna,3,642,20029,1380,,,22054,false,,,,,,,
+1,7,main,visible,2026-11-30T07:25:05.537Z,17.768,copilot-agent,,gpt-6-luna,gpt-6-luna,3,1814,21409,2629,,,25855,false,,,,,,,
+1,8,main,visible,2026-11-30T07:25:34.971Z,29.434,copilot-agent,,gpt-6-luna,gpt-6-luna,3,1652,24038,2617,,,28310,false,,,,,,,
+1,9,main,visible,2026-11-30T07:25:53.579Z,18.608,copilot-agent,,gpt-6-luna,gpt-6-luna,3,373,26655,2023,,,29054,false,,,,,,,
